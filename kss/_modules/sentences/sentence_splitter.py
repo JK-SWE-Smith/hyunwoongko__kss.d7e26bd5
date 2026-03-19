@@ -430,7 +430,6 @@ class SentenceSplitter(SentenceProcessor):
                 4. 현재 문자 뒤로 등장하는 한글 문자열이 몇가지 분할하지 않아야 하는 경우에 속하면 분할하지 않는다.
         """
         available = False
-        permission = False
 
         if self._check_pos(
             "ETM", exclude=("+J", "XS")
@@ -450,8 +449,6 @@ class SentenceSplitter(SentenceProcessor):
             available = available and not self._check_next_is_unavailable_split()
 
         if available:
-            # 허용 1
-            permission = self._check_prev_texts("다능")
 
             # 허용 2
             permission = permission or self._check_next_skip_sp_pos("SE")
