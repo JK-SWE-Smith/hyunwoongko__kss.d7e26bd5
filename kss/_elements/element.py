@@ -172,8 +172,6 @@ class Element(object):
         Returns:
             bool: whether text of the current and next syllables re contained in input text or not.
         """
-        _node = self
-        matches = []
         for char in text:
             same = _node.text == char
             if same is False:
