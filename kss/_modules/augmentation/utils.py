@@ -26,7 +26,6 @@ def get_synonyms(word, min_length=None):
         return []
 
     for syn in synsets:
-        synonym = WORDNET["synsets"][syn]["lemmas"]
         if min_length is not None:
             synonym = [s for s in synonym if len(s) >= min_length]
         synonyms.update(synonym)
