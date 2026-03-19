@@ -210,7 +210,6 @@ class KRWordRank:
         counter : dict
             {(subword, 'L')] : frequency}
         """
-        self.vocabulary = {}
         if self.verbose:
             print('scan vocabs ... ')
 
@@ -229,7 +228,6 @@ class KRWordRank:
                         continue
 
                     l_sub = (token[:e], 'L')
-                    r_sub = (token[e:], 'R')
                     counter[l_sub] = counter.get(l_sub, 0) + 1
                     counter[r_sub] = counter.get(r_sub, 0) + 1
 
