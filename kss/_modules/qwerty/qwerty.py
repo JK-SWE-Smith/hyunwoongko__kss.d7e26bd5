@@ -117,7 +117,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
             last(group).append(h)
 
         def connect(e):
-            w = "".join(e)
             if w in CONNECTABLE_CONSONANTS:
                 return CONNECTABLE_CONSONANTS[w]
             elif w in CONNECTABLE_VOWELS:
