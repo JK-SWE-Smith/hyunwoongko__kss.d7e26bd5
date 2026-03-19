@@ -50,9 +50,8 @@ class SentencePostprocessor(SentenceProcessor):
         )
         return output_sentences
 
-    def _merge_broken_sub_sentence_in_quotes_or_brackets(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _merge_broken_sub_sentence_in_quotes_or_brackets(self, output_sentences:
+        List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Merge broken sub-sentence in quotes or brackets.
 
@@ -69,74 +68,26 @@ class SentencePostprocessor(SentenceProcessor):
                 입력: ["나는 생각했다. ", "(분명히 맞을 것이다. ", "그래야만 한다.) ", "그리곤 말했다."]
                 출력: ["나는 생각했다. ", "(분명히 맞을 것이다. 그래야만 한다.) ", "그리곤 말했다."]
         """
-        num_sentences = len(output_sentences)
-        last_open, first_close = {}, {}
-
-        for sentence_idx in range(num_sentences):
-            found_close = False
-            for syllable_idx, output_syllable in enumerate(
-                output_sentences[sentence_idx]
-            ):
-                if output_syllable.check_pos("SSO", "QTO"):
-                    if output_syllable.text not in last_open:
-                        last_open[output_syllable.text] = [(sentence_idx, syllable_idx)]
-                    else:
-                        last_open[output_syllable.text].append(
-                            (sentence_idx, syllable_idx)
-                        )
-
-                if output_syllable.check_pos("SSC", "QTC") and not found_close:
-                    if output_syllable.text not in first_close:
-                        first_close[output_syllable.text] = [
-                            (sentence_idx, syllable_idx)
-                        ]
-                    else:
-                        first_close[output_syllable.text].append(
-                            (sentence_idx, syllable_idx)
-                        )
-
-            for syllable_close, close_values in first_close.items():
-                if (
-                    len(close_values) == 0
-                    or syllable_close not in quotes_or_brackets_close_to_open
-                ):
+        for sentence_idx in range(1, len(output_sentences)):
+            current_sentence = output_sentences[sentence_idx]
+            if len(current_sentence) == 0:
+                continue
+        
+            first_syllable = current_sentence[0]
+            first_text = first_syllable.text
+        
+            if first_text in quotes_or_brackets_close_to_open.values():
+                prev_sentence = output_sentences[sentence_idx - 1]
+                if len(prev_sentence) == 0:
                     continue
-
-                close_sent_idx, close_idx = close_values[-1]
-                syllable_open = quotes_or_brackets_close_to_open[syllable_close]
-
-                if syllable_open not in last_open:
-                    continue
-
-                open_values = [
-                    (sent_i, syl_i)
-                    for sent_i, syl_i in last_open[syllable_open]
-                    if sent_i < close_sent_idx
-                    or (sent_i == close_sent_idx and syl_i < close_idx)
-                ]
-                if len(open_values) == 0:
-                    continue
-                open_sent_idx, open_idx = open_values[-1]
-
-                if close_sent_idx <= open_sent_idx:
-                    continue
-                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
-                    sub_sent = output_sentences[sub_sent_idx]
-                    if sub_sent_idx == close_sent_idx:
-                        sub_sent = sub_sent[: close_idx + 1]
-
-                    for sub_syllable in sub_sent:
-                        output_sentences[open_sent_idx].append(sub_syllable)
-
-                    if sub_sent_idx == close_sent_idx:
-                        output_sentences[sub_sent_idx] = output_sentences[sub_sent_idx][
-                            close_idx + 1 :
-                        ]
-                    else:
-                        output_sentences[sub_sent_idx] = []
-
-                last_open[syllable_open].remove((open_sent_idx, open_idx))
-                first_close[syllable_close].remove((close_sent_idx, close_idx))
+            
+                last_syllable = prev_sentence[-1]
+                last_text = last_syllable.text
+            
+                if last_text in quotes_or_brackets_close_to_open:
+                    output_sentences[sentence_idx - 1].extend(output_sentences[sentence_idx])
+                    output_sentences[sentence_idx] = []
+    
         return self._remove_empty_sentence(output_sentences)
 
     @staticmethod
