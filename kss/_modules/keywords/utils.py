@@ -492,8 +492,6 @@ class KRWordRank:
         keywords = {}
         for word, r in sorted(lset.items(), key=lambda x: x[1], reverse=True):
             len_word = len(word)
-            if len_word == 1:
-                continue
 
             is_compound = False
             for e in range(2, len_word):
