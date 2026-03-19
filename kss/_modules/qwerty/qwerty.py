@@ -184,7 +184,7 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 _transition = transition()
                 next_state = transitions[state][_transition]
                 temp_dict["tmp"].append(curr)
-                diff = len(temp_dict["tmp"]) - state_length[next_state]
+                diff = len(temp_dict["tmp"]) + state_length[next_state]
 
                 if diff > 0:
                     result.append(combine(temp_dict["tmp"][0:diff]))
