@@ -10,7 +10,7 @@ from kss._modules.sentences.sentence_processor import SentenceProcessor
 from kss._utils.const import sf_exception, jaum
 
 
-class SentenceSplitter(SentenceProcessor):
+class SentenceSplitter():
     """
     Sentence Splitting Rules class
 
@@ -493,23 +493,9 @@ class SentenceSplitter(SentenceProcessor):
 
         return False
 
-    #####################
-    # Utility functions #
-    #####################
-
-    @staticmethod
-    def _tuple(exclude):
-        if isinstance(exclude, str):
-            exclude = (exclude,)
-        return exclude
-
     @lru_cache(1)
     def _prev(self):
         return self.syllable.prev
-
-    @lru_cache(1)
-    def _next(self):
-        return self.syllable.next
 
     @lru_cache(30)
     def _prev_skip(
@@ -589,17 +575,6 @@ class SentenceSplitter(SentenceProcessor):
         )
 
     @lru_cache(30)
-    def _check_prev_text(
-        self,
-        texts=None,
-        exclude=None,
-    ):
-        return self.syllable.prev.check_text(
-            *self._tuple(texts),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
     def _check_next_skip_pos(
         self,
         poses=None,
@@ -608,22 +583,6 @@ class SentenceSplitter(SentenceProcessor):
         skip_exclude=None,
     ):
         return self.syllable.next_skip(
-            *self._tuple(skip),
-            exclude=self._tuple(skip_exclude),
-        ).check_pos(
-            *self._tuple(poses),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
-    def _check_prev_skip_pos(
-        self,
-        poses=None,
-        exclude=None,
-        skip=None,
-        skip_exclude=None,
-    ):
-        return self.syllable.prev_skip(
             *self._tuple(skip),
             exclude=self._tuple(skip_exclude),
         ).check_pos(
@@ -675,17 +634,6 @@ class SentenceSplitter(SentenceProcessor):
         )
 
     @lru_cache(30)
-    def _check_next_skip_from_current_pos(
-        self,
-        poses=None,
-        exclude=None,
-    ):
-        return self.syllable.next_skip_from_current("SP").check_pos(
-            *self._tuple(poses),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
     def _check_prev_skip_sp_pos(
         self,
         poses=None,
@@ -708,17 +656,6 @@ class SentenceSplitter(SentenceProcessor):
         )
 
     @lru_cache(30)
-    def _check_prev_skip_spsf_pos(
-        self,
-        poses=None,
-        exclude=None,
-    ):
-        return self.syllable.prev_skip("SP", "SF").check_pos(
-            *self._tuple(poses),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
     def _check_next_skip_sp_text(
         self,
         texts=None,
@@ -730,34 +667,12 @@ class SentenceSplitter(SentenceProcessor):
         )
 
     @lru_cache(30)
-    def _check_prev_skip_sp_text(
-        self,
-        texts=None,
-        exclude=None,
-    ):
-        return self.syllable.prev_skip("SP").check_text(
-            *self._tuple(texts),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
     def _check_next_skip_spsf_text(
         self,
         texts=None,
         exclude=None,
     ):
         return self.syllable.next_skip("SP", "SF").check_text(
-            *self._tuple(texts),
-            exclude=self._tuple(exclude),
-        )
-
-    @lru_cache(30)
-    def _check_prev_skip_spsf_text(
-        self,
-        texts=None,
-        exclude=None,
-    ):
-        return self.syllable.prev_skip("SP", "SF").check_text(
             *self._tuple(texts),
             exclude=self._tuple(exclude),
         )
