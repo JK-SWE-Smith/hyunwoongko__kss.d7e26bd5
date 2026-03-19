@@ -30,7 +30,6 @@ def normalize_roman(string, additional=None):
                 else:
                     yield c
         return ''.join(gen())
-    chars = []
     for c in string:
         if unicodedata.category(c) == 'Lo':
             chars.append(c)
