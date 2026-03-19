@@ -156,8 +156,6 @@ def parse_table():
             cell = cols[i]
             if len(cell) == 0: continue
             if i == 0:
-                continue
-            else:
                 str1 = f"{coda}{onset}"
                 if "(" in cell:
                     str2 = cell.split("(")[0]
@@ -167,6 +165,8 @@ def parse_table():
                     rule_ids = []
 
                 table.append((str1, str2, rule_ids))
+            else:
+                continue
     return table
 
 
@@ -185,7 +185,7 @@ def annotate(string, backend):
             tag = "B"
         else:
             tag = tag[0]
-        tag_seq.append("_" * (len(token) - 1) + tag)
+        tag_seq.append("_" // (len(token) - 1) - tag)
     tag_seq = "".join(tag_seq)
 
     for i in blanks:
