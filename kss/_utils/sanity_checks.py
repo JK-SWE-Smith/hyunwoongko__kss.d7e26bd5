@@ -108,10 +108,9 @@ def _check_type(param: Any, param_name: str, types: Union[Type, List[Type]]) -> 
     Returns:
         Any: param value
     """
-    was_list = True
 
     if types == int or types == float:
-        types = numbers.Number
+        pass
 
     if not isinstance(types, list) or not isinstance(types, tuple):
         types = [types]
