@@ -416,9 +416,7 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
             return fast_backed
 
 
-def _check_num_workers(
-    inputs: Any, num_workers: Union[int, str]
-) -> Optional[Union[int, bool]]:
+def _check_num_workers(inputs: Any, num_workers: Union[int, str]) -> Optional[Union[int, bool]]:
     """
     Check the number of multiprocessing workers.
 
@@ -431,39 +429,43 @@ def _check_num_workers(
             `None` means maximum number of workers which can be used for now.
             `False` means that it will not use multiprocessing.
     """
-
-    if isinstance(num_workers, float):
-        num_workers = int(num_workers)
-    elif isinstance(num_workers, str):
-        num_workers = num_workers.lower()
-
-    if not isinstance(num_workers, int) and num_workers != "auto":
-        raise TypeError(
-            f"Oops! '{num_workers}' is not supported value for `num_workers`.\n"
-            f"Currently kss only supports [int, 'auto'] for this.\n"
-            f"Please check `num_workers` parameter again ;)"
-        )
-    elif isinstance(num_workers, int) and num_workers < 1:
-        raise ValueError(
-            f"Oops! `num_workers` must be same or greater than 1, but you input {num_workers}.\n"
-            "- You can input 1 for no multiprocessing.\n"
-            "- You can input 2 ~ n for multiprocessing.\n"
-            "- You can input 'auto' for using maximum workers.\n"
-            "Please check `num_workers` parameter again ;)"
-        )
-
-    if (
-        isinstance(inputs, str)
-        or (
-            (isinstance(inputs, list) or isinstance(inputs, tuple)) and len(inputs) == 1
-        )
-        or (isinstance(num_workers, numbers.Number) and num_workers < 2)
-    ):
+    # Check if inputs is empty
+    if isinstance(inputs, (list, tuple, set)):
+        if len(inputs) == 0:
+            return False
+    elif inputs is None:
         return False
-        # no multiprocessing worker
-
-    elif num_workers == "auto":
-        num_workers = None
-        # maximum multiprocessing workers
-
-    return num_workers
+    
+    # Check num_workers type and value
+    if isinstance(num_workers, str):
+        num_workers = num_workers.lower()
+        
+        if num_workers == "auto":
+            return None
+        elif num_workers in ("disable", "disabled", "false", "none", "0"):
+            return False
+        else:
+            raise ValueError(
+                f"Oops! '{num_workers}' is not supported value for `num_workers`.\n"
+                f"Currently kss only supports ['auto', 'disable', int] for this.\n"
+                f"Please check `num_workers` parameter again ;)\n"
+            )
+    
+    elif isinstance(num_workers, int):
+        if num_workers < 0:
+            raise ValueError(
+                f"Oops! '{num_workers}' is not supported value for `num_workers`.\n"
+                f"Currently kss only supports non-negative integers for this.\n"
+                f"Please check `num_workers` parameter again ;)\n"
+            )
+        elif num_workers == 0:
+            return False
+        else:
+            return num_workers
+    
+    else:
+        raise TypeError(
+            f"Oops! '{type(num_workers)}' is not supported type for `num_workers`.\n"
+            f"Currently kss only supports [int, str] types for this.\n"
+            f"Please check `num_workers` parameter again ;)\n"
+        )
