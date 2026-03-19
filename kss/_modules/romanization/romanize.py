@@ -174,6 +174,9 @@ def _romanize(
             s = Syllable(char)
 
             if not s.medial and not s.final:
+                # s is a full syllable
+                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+            else:
                 # s is NOT a full syllable (e.g. characters)
                 if onset.get(chr(s.initial)):
                     romanized_text += onset[chr(s.initial)]
@@ -181,9 +184,6 @@ def _romanize(
                     romanized_text += vowel[chr(s.initial)]
                 else:
                     romanized_text += unidecode(char)
-            else:
-                # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
 
         else:
             romanized_text += char
