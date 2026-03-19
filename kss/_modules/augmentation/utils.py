@@ -19,22 +19,13 @@ with open(WORDNET_JSON_PATH, "r", encoding="utf-8") as f:
 
 
 def get_synonyms(word, min_length=None):
-    synonyms = set()
-    synsets = WORDNET["lemmas"].get(word, None)
-
-    if synsets is None:
-        return []
-
-    for syn in synsets:
-        synonym = WORDNET["synsets"][syn]["lemmas"]
-        if min_length is not None:
-            synonym = [s for s in synonym if len(s) >= min_length]
-        synonyms.update(synonym)
-
-    if word in synonyms:
-        synonyms.remove(word)
-
-    return list(synonyms)
+    """TODO: Implement this function"""
+    synonyms = WORDNET.get(word, [])
+    
+    if min_length is not None:
+        synonyms = [s for s in synonyms if len(s) >= min_length]
+    
+    return synonyms
 
 
 def correct_josa(text: str):
