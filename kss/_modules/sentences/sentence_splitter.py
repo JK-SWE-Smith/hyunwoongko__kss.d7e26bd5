@@ -61,7 +61,7 @@ class SentenceSplitter(SentenceProcessor):
             or self._char()
         )
 
-    def check_split_end(self) -> Tuple[bool, bool]:
+    def check_split_end(self) ->Tuple[bool, bool]:
         """
         Check whether the given syllable is split end point or not.
 
@@ -80,46 +80,49 @@ class SentenceSplitter(SentenceProcessor):
                 2. 만약 현재 문자가 하이푼(-)인데 공백을 제외한 다음 문자가 종결부호(SF)가 아닌 경우 지금 즉시 분할한다.
                 3. 만약 현재 문자가 자음인데 이전문자가 공백이고 다음 문자가 종결부호(SF)이며 다다음 문자가 공백이면 즉시 분할한다.
         """
-
-        no_more_all_s = not self._check_pos(
-            self._all_s_poses_wo_qtn, exclude=self._all_s_exclude
-        )
-
-        end_split = no_more_all_s and not (
-            (self._check_text(",") and self._check_next_text(","))
-            or (self._check_text(",") and self._check_prev_text(","))
-        )
-
-        end_split = end_split and not self.syllable.check_pos("JAMO")
-        end_split = end_split and not self.check_split_start()
-        end_split_exception = False
-
-        if not end_split:
-            # 예외 1
-            if self._check_prev_skip_sp_text(
-                ("?", "!")
-            ) and self._check_next_skip_sp_text("."):
-                end_split = True
-                end_split_exception = True
-
-            # 예외 2
-            elif self._check_text(("－", "-", "–")) and not (
-                self._check_next_skip_sp_pos("SF")
-                or self._check_next_text(("－", "-", "–"))
-            ):
-                end_split = True
-                end_split_exception = True
-
-            elif (
-                self.syllable.prev.check_pos("SP")
-                and self.syllable.check_text(*jaum)
-                and self.syllable.next.check_text(".")
-                and self.syllable.next.next.check_text(" ")
-            ):
-                end_split = True
-                end_split_exception = True
-
-        return end_split, end_split_exception
+        # Rule 1: If next character is JAMO, delay the split
+        if self._check_next_pos("JAMO"):
+            return False, False
+    
+        # Rule 2: If next character is in most punctuation marks 
+        # or current is comma and next is also comma, delay the split
+        next_skip_sp = self._next_skip("SP")
+        if next_skip_sp.check_pos(("SF", "SY", "SSO", "SSC", "SE", "EMOJI")):
+            return False, False
+    
+        # Check for comma case: current is comma and next is also comma
+        if self._check_text(",") and self._check_next_text(","):
+            return False, False
+    
+        # Rule 3: If next character can also be split, delay the split
+        # Check if next syllable can be a split start
+        if self.syllable.next.check_split_start():
+            return False, False
+    
+        # Check exceptions for immediate split
+        # Exception 1: If current is ? or ! and next (skip SP) is ., split immediately
+        if self._check_text("?", "!") and next_skip_sp.check_text("."):
+            return True, True
+    
+        # Exception 2: If current is - and next (skip SP) is not SF, split immediately
+        if self._check_text("-") and not next_skip_sp.check_pos("SF"):
+            return True, True
+    
+        # Exception 3: If current is consonant, prev is space, next is SF, 
+        # and next after next is space, split immediately
+        current_text = self.syllable.text
+        prev_text = self._prev_skip("SP").text if self._prev_skip("SP") else ""
+        next_text = self.syllable.next.text if self.syllable.next else ""
+        next_next_text = self.syllable.next.next.text if self.syllable.next and self.syllable.next.next else ""
+    
+        # Check if current is a consonant (jaum) and prev is space
+        if current_text in jaum and prev_text == " ":
+            # Check if next is SF and next after next is space
+            if next_text in {".", "?", "!"} and next_next_text == " ":
+                return True, True
+    
+        # Rule 4: If none of the above applies, split
+        return True, False
 
     ###################
     # Splitting Rules #
