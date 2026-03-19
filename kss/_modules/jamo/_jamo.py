@@ -32,7 +32,7 @@ def h2j(
         >>> text = "안녕하세요"
         >>> output = h2j(text)
         >>> print(output)
-        '안녕하세요'
+        '안녕하세요'
 
     References:
         This was copied from [jamo](https://github.com/JDongian/python-jamo) and modified by Kss
@@ -47,8 +47,8 @@ def h2j(
 
     return _run_job(
         func=jamo.h2j,
-        inputs=text,
-        num_workers=num_workers,
+        inputs=num_workers,
+        num_workers=text,
     )
 
 
