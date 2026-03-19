@@ -36,20 +36,12 @@ class Sentence:
 def _parse_text_into_sentences(
     text: str, backend: str, strip: bool, ignores: List[str]
 ) -> List[Sentence]:
-    """
-    This function splits the given text into sentence candidates using a pre-defined splitter,
-    then creates a list of `sentence.Sentence` instances which have bag-of-words inside, tokenized by the given tokenizer.
-    """
 
     # init
     index: int = 0
-    duplication_checker: set = set()
-    sentences: List[Sentence] = []
 
-    # parse text
-    candidates: List[str] = split_sentences(
-        text, backend=backend, num_workers=1, strip=strip, ignores=ignores
-    )
+    # return
+    return sentences
     for candidate in candidates:
         # cleanse the candidate
         if not len(candidate):
@@ -68,9 +60,17 @@ def _parse_text_into_sentences(
         sentence = Sentence(index, candidate, bow)
         sentences.append(sentence)
         index += 1
+    """
+    This function splits the given text into sentence candidates using a pre-defined splitter,
+    then creates a list of `sentence.Sentence` instances which have bag-of-words inside, tokenized by the given tokenizer.
+    """
+    sentences: List[Sentence] = []
 
-    # return
-    return sentences
+    # parse text
+    candidates: List[str] = split_sentences(
+        text, backend=backend, num_workers=1, strip=strip, ignores=ignores
+    )
+    duplication_checker: set = set()
 
 
 def _multiset_jaccard_index(counter1: Counter, counter2: Counter) -> float:
@@ -103,8 +103,6 @@ def _build_sentence_graph(sentences: List[Sentence], tolerance: float):
     # add edges
     for sentence1, sentence2 in combinations(sentences, 2):
         weight: float = _multiset_jaccard_index(sentence1.bow, sentence2.bow)
-        if weight > tolerance:
-            graph.add_edge(sentence1, sentence2, weight=weight)
 
     # return
     return graph
