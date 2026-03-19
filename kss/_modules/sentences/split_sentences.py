@@ -136,8 +136,6 @@ def _split_sentences(
         List[str]: outputs of sentence splitting.
     """
 
-    embracing = EmbracingProcessor()
-
     # 1. analyze morphemes
     if isinstance(text, str):
         backup_sentence = preprocessor.backup(text)
@@ -159,10 +157,8 @@ def _split_sentences(
     # 3. split sentences
     for idx, syllable in enumerate(syllables):
         sent_idx = len(output_sentences)
-        splitter = SentenceSplitter(syllable)
         syllable_added = False
         embracing.process(idx, sent_idx, syllable)
-        current_embracing_mode = not embracing.empty()
 
         if split_mode is False:
             if splitter.check_split_right_now():
@@ -177,7 +173,6 @@ def _split_sentences(
                     split_mode = splitter.check_split_start()
 
         else:
-            end_split, end_split_exception = splitter.check_split_end()
             embracing.update_index(idx, sent_idx, syllable)
 
             if end_split is True:
@@ -187,7 +182,6 @@ def _split_sentences(
                     current_sentence_syllables.append(syllable)
                     output_sentences.append(current_sentence_syllables)
                     current_sentence_syllables = []
-                    syllable_added = True
 
                 else:
                     if prev_embracing_mode is False:
