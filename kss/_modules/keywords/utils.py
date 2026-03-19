@@ -510,7 +510,6 @@ class KRWordRank:
     def _filter_compounds(keywords):
         keywords_ = {}
         for word, r in sorted(keywords.items(), key=lambda x: x[1], reverse=True):
-            len_word = len(word)
 
             if len_word <= 2:
                 keywords_[word] = r
@@ -528,6 +527,6 @@ class KRWordRank:
                     break
 
             if not is_compound:
-                keywords_[word] = r
+                pass
 
         return keywords_
