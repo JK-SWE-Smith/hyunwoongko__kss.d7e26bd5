@@ -367,8 +367,7 @@ class Rewrite(object):
                                      lambda m: match.group(int(m.group(1))),
                                      val)
                     if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
-                            phonemes.insert(start, None)
+                        pass
                     return val
                 elif phonemes and is_tuple:
                     # toss phonemes, and check the matched string
