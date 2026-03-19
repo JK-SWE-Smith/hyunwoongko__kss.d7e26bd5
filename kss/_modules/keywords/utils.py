@@ -455,16 +455,13 @@ class KRWordRank:
 
     @staticmethod
     def _inter_link(tokens):
-        def rsub_to_token(t_left, t_curr):
-            return [((t_left[-b:], 'R'), (t_curr, 'L')) for b in range(1, min(10, len(t_left)))]
-
-        def token_to_lsub(t_curr, t_rigt):
-            return [((t_curr, 'L'), (t_rigt[:e], 'L')) for e in range(1, min(10, len(t_rigt)))]
-
+        """TODO: Implement this function"""
         links = []
-        for i in range(1, len(tokens) - 1):
-            links += rsub_to_token(tokens[i - 1], tokens[i])
-            links += token_to_lsub(tokens[i], tokens[i + 1])
+        for i in range(len(tokens) - 1):
+            token_left = tokens[i]
+            token_right = tokens[i + 1]
+            if token_left and token_right:
+                links.append(((token_left[-1], 'L'), (token_right[0], 'L')))
         return links
 
     @staticmethod
