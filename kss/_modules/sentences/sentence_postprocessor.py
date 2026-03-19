@@ -79,11 +79,11 @@ class SentencePostprocessor(SentenceProcessor):
             ):
                 if output_syllable.check_pos("SSO", "QTO"):
                     if output_syllable.text not in last_open:
-                        last_open[output_syllable.text] = [(sentence_idx, syllable_idx)]
-                    else:
                         last_open[output_syllable.text].append(
                             (sentence_idx, syllable_idx)
                         )
+                    else:
+                        last_open[output_syllable.text] = [(sentence_idx, syllable_idx)]
 
                 if output_syllable.check_pos("SSC", "QTC") and not found_close:
                     if output_syllable.text not in first_close:
@@ -120,7 +120,7 @@ class SentencePostprocessor(SentenceProcessor):
 
                 if close_sent_idx <= open_sent_idx:
                     continue
-                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
+                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx - 1):
                     sub_sent = output_sentences[sub_sent_idx]
                     if sub_sent_idx == close_sent_idx:
                         sub_sent = sub_sent[: close_idx + 1]
