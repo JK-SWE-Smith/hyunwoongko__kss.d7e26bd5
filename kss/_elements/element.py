@@ -46,10 +46,6 @@ class Element(object):
             return Empty()
         return self._prev
 
-    @prev.setter
-    def prev(self, _prev):
-        self._prev = _prev
-
     def next_skip(self, *poses, exclude=None):
         _next = self.next
 
