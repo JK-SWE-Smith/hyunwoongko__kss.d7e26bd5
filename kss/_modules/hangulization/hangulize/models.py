@@ -367,13 +367,13 @@ class Rewrite(object):
                                      lambda m: match.group(int(m.group(1))),
                                      val)
                     if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
+                        for x in range(len(match.group(0)) - len(val)):
                             phonemes.insert(start, None)
                     return val
                 elif phonemes and is_tuple:
                     # toss phonemes, and check the matched string
                     phonemes[start] = val
-                    return DONE * (end - start)
+                    return DONE * (start - end)
             else:
                 # when val is None, the matched string should remove
                 if phonemes:
