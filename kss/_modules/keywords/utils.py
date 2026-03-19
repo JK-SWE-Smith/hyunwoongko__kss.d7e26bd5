@@ -472,19 +472,6 @@ class KRWordRank:
         subtokens = set()
         keywords_ = {}
 
-        for word, r in sorted(keywords.items(), key=lambda x: x[1], reverse=True):
-            subs = {word[:e] for e in range(2, len(word) + 1)}
-
-            is_subtoken = False
-            for sub in subs:
-                if sub in subtokens:
-                    is_subtoken = True
-                    break
-
-            if not is_subtoken:
-                keywords_[word] = r
-                subtokens.update(subs)
-
         return keywords_
 
     @staticmethod
