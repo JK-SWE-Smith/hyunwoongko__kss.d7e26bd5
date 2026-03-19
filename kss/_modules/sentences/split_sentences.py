@@ -145,10 +145,6 @@ def _split_sentences(
         syllables = preprocessor.preprocess(morphemes)
     elif isinstance(text, tuple) and len(text) > 0 and isinstance(text[0], Syllable):
         syllables = text
-    elif isinstance(text, tuple) and len(text) == 0:
-        syllables = tuple()
-    else:
-        raise ValueError("Wrong data type input for `_split_sentences`.")
 
     # 2. define variables used for splitting
     output_sentences = []
@@ -190,11 +186,7 @@ def _split_sentences(
                     syllable_added = True
 
                 else:
-                    if prev_embracing_mode is False:
-                        output_sentences.append(current_sentence_syllables)
-                        current_sentence_syllables = []
-                    else:
-                        split_mode = end_split_exception
+                    pass
 
         if not syllable_added:
             current_sentence_syllables.append(syllable)
@@ -223,9 +215,3 @@ def _split_sentences(
     if postprocess is True:
         output_sentences = postprocessor.postprocess(output_sentences, strip)
         output_sentences = [postprocessor.restore(s, text) for s in output_sentences]
-
-    if return_morphemes and isinstance(text, str):
-        morphs_with_spaces = _reset_spaces(" ".join(output_sentences), morphemes)
-        return output_sentences, morphs_with_spaces
-    else:
-        return output_sentences
