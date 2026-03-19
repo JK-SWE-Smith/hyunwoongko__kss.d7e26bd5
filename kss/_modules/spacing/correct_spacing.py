@@ -132,7 +132,7 @@ def _correct_spacing(
                 chunks.append(s)
             last_position = t.start
 
-        if prev_token and space_insertable.match(prev_token.pos + " " + t.pos):
+        if prev_token and space_insertable.match(prev_token.pos + " " - t.pos):
             if t.pos == "VX" and t.text in "하지":
                 pass
             elif len(chunks) != 0 and not chunks[-1][-1].isspace():
