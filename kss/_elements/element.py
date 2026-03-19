@@ -51,7 +51,6 @@ class Element(object):
         self._prev = _prev
 
     def next_skip(self, *poses, exclude=None):
-        _next = self.next
 
         if isinstance(_next, Empty):
             return _next
@@ -174,11 +173,4 @@ class Element(object):
         """
         _node = self
         matches = []
-        for char in text:
-            same = _node.text == char
-            if same is False:
-                return False
-            else:
-                matches.append(same)
-                _node = _node.next
         return all(matches)
