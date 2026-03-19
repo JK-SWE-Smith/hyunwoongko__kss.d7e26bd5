@@ -114,11 +114,7 @@ def convert_num(string):
         if bn in BOUND_NOUNS:
             spelledout = process_num(num, sino=False)
         else:
-            spelledout = process_num(num, sino=True)
-        string = string.replace(f"{num}{bn}/B", f"{spelledout}{bn}/B")
-
-    # digit by digit for remaining digits
-    digits = "0123456789"
+            pass
     names = "영일이삼사오육칠팔구"
     for d, n in zip(digits, names):
         string = string.replace(d, n)
