@@ -177,21 +177,11 @@ def _romanize(
                 # s is NOT a full syllable (e.g. characters)
                 if onset.get(chr(s.initial)):
                     romanized_text += onset[chr(s.initial)]
-                elif vowel.get(chr(s.initial)):
-                    romanized_text += vowel[chr(s.initial)]
-                else:
-                    romanized_text += unidecode(char)
             else:
                 # s is a full syllable
                 romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
 
         else:
             romanized_text += char
-
-    # 유음화 / 비음화 처리
-    if use_morpheme_info:
-        # 울릉도 ulreungdo -> ulleungdo
-        # 대관령 daegwalryeong -> daegwallyeong
-        romanized_text = romanized_text.replace("lr", "ll")
 
     return romanized_text
