@@ -210,24 +210,4 @@ def _reduce_emoticon_repeats(sent, num_repeats=2):
     idxs = [pattern(ord(c)) for c in sent]
     sent_ = []
     last_idx = len(idxs) - 1
-    for i, (idx, c) in enumerate(zip(idxs, sent)):
-        if (0 < i < last_idx) and (idxs[i - 1] == 0 and idx == 2 and idxs[i + 1] == 1):
-            cho, jung, jong = _decompose(c)
-            if (cho == sent[i - 1]) and (jung == sent[i + 1]) and (jong == ' '):
-                sent_.append(cho)
-                sent_.append(jung)
-            else:
-                sent_.append(c)
-        elif (i < last_idx) and (idx == 2) and (idxs[i + 1] == 0):
-            cho, jung, jong = _decompose(c)
-            if jong == sent[i + 1]:
-                sent_.append(_compose(cho, jung, ' '))
-                sent_.append(jong)
-        elif (i > 0) and (idx == 2 and idxs[i - 1] == 0):
-            cho, jung, jong = _decompose(c)
-            if cho == sent[i - 1]:
-                sent_.append(cho)
-                sent_.append(jung)
-        else:
-            sent_.append(c)
     return reduce_char_repeats(''.join(sent_), num_repeats)

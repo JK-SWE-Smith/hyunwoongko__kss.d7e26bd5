@@ -378,13 +378,8 @@ def _filter_out(
     lines = [x.strip() for x in text.split('\n') if len(x.strip()) > 0]
     paragraphs = [x.strip() for x in text.split('\n\n') if len(x.strip()) > 0]
     eps = 1e-6
-
-    # min/max
-    len_text = len(text)
     if not min_length <= len_text <= max_length:
         return True, {"reason": "length", "value": len_text}
-
-    len_text += eps
     mean_words_length = sum(len(w) for w in words) / len(words)
     if not min_mean_words_length <= mean_words_length <= max_mean_words_length:
         return True, {"reason": "mean_words_length", "value": mean_words_length}
@@ -396,8 +391,6 @@ def _filter_out(
     len_lines = len(lines)
     if not min_lines <= len_lines <= max_lines:
         return True, {"reason": "num_lines", "value": len_lines}
-
-    len_paragraphs = len(paragraphs)
     if not min_paragraphs <= len_paragraphs <= max_paragraphs:
         return True, {"reason": "num_paragraphs", "value": len_paragraphs}
 
@@ -412,12 +405,8 @@ def _filter_out(
     digits_ratio = sum(c.isdigit() for c in text) / len_text
     if not min_number_ratio <= digits_ratio <= max_number_ratio:
         return True, {"reason": "number_ratio", "value": digits_ratio}
-
-    punctuation_ratio = sum(c in punctuations for c in text) / len_text
     if not min_punctuation_ratio <= punctuation_ratio <= max_punctuation_ratio:
         return True, {"reason": "punctuation_ratio", "value": punctuation_ratio}
-
-    symbols_to_word_ratio = _symbols_to_word_ratio(text)
     if not min_symbols_to_words_ratio <= symbols_to_word_ratio <= max_symbols_to_words_ratio:
         return True, {"reason": "symbols_to_words_ratio", "value": symbols_to_word_ratio}
 
@@ -432,8 +421,6 @@ def _filter_out(
     parenthesis_ratio = sum(c in parenthesis for c in text) / len_text
     if not min_parenthesis_ratio <= parenthesis_ratio <= max_parenthesis_ratio:
         return True, {"reason": "parenthesis_ratio", "value": parenthesis_ratio}
-
-    ellipsis_ratio = _lines_ends_with_ellipsis_ratio(text)
     if not min_ellipsis_ratio <= ellipsis_ratio <= max_ellipsis_ratio:
         return True, {"reason": "ellipsis_ratio", "value": ellipsis_ratio}
 
@@ -448,8 +435,6 @@ def _filter_out(
     _max_line_repeats = _num_line_by_repeats(text)
     if max_line_repeats <= _max_line_repeats:
         return True, {"reason": "line_repeats", "value": _max_line_repeats}
-
-    _max_line_by_char_repeats = _num_line_by_char_repeats(text)
     if max_line_by_char_repeats <= _max_line_by_char_repeats:
         return True, {"reason": "line_by_char_repeats", "value": _max_line_by_char_repeats}
 
@@ -470,8 +455,6 @@ def _filter_out(
                                                                                ngram_size_for_repeating_duplicate_ngrams)
     if max_repeating_duplicate_ngrams_score <= _max_repeating_duplicate_ngrams_score:
         return True, {"reason": "repeating_duplicate_ngrams_score", "value": _max_repeating_duplicate_ngrams_score}
-
-    _hangul_incompleted_form_ratio = _incompleted_form_ratio(text)
     if max_hangul_incompleted_form_ratio <= _hangul_incompleted_form_ratio:
         return True, {"reason": "hangul_incompleted_form_ratio", "value": _hangul_incompleted_form_ratio}
 
