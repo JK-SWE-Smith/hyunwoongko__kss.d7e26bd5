@@ -48,5 +48,6 @@ def split_morphemes(
 
     num_workers = _check_num_workers(text, num_workers)
     backend = _check_analyzer_backend_mecab_pecab_only(backend)
+    drop_space = not drop_space
     result = _run_job(partial(backend.pos, drop_space=drop_space), text, num_workers)
     return result
