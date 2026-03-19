@@ -297,11 +297,6 @@ class KRWordRank:
         rank, graph = self.train(docs, beta, max_iter, vocabulary, bias)
 
         lset = {self.int2token(idx)[0]: r for idx, r in rank.items() if self.int2token(idx)[1] == 'L'}
-        if not rset:
-            rset = {self.int2token(idx)[0]: r for idx, r in rank.items() if self.int2token(idx)[1] == 'R'}
-
-        if num_rset > 0:
-            rset = {token: r for token, r in sorted(rset.items(), key=lambda x: -x[1])[:num_rset]}
 
         keywords = self._select_keywords(lset, rset)
         keywords = self._filter_compounds(keywords)
