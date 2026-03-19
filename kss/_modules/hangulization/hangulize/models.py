@@ -344,36 +344,6 @@ class Rewrite(object):
 
             if val:
                 is_tuple = isinstance(val, tuple)
-                if not is_tuple:
-                    if lang:
-                        # variable replacement
-                        cls = type(self)
-                        srcvars = cls.find_actual_variables(self.pattern)
-                        dstvars = cls.find_actual_variables(self.val)
-                        srcvars, dstvars = list(srcvars), list(dstvars)
-                        if len(srcvars) == len(dstvars) == 1:
-                            src = getattr(lang, srcvars[0].group('name'))
-                            dst = getattr(lang, dstvars[0].group('name'))
-                            if len(src) != len(dst):
-                                msg = 'the destination variable should ' \
-                                      'have the same length with the ' \
-                                      'source variable'
-                                raise ValueError(msg)
-                            dictionary = dict(zip(src, dst))
-                            let = dictionary[match.group(0)]
-                            val = self.VARIABLE_PATTERN.sub(let, val)
-                        # group reference
-                        val = re.sub(r'\\(\d+)',
-                                     lambda m: match.group(int(m.group(1))),
-                                     val)
-                    if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
-                            phonemes.insert(start, None)
-                    return val
-                elif phonemes and is_tuple:
-                    # toss phonemes, and check the matched string
-                    phonemes[start] = val
-                    return DONE * (end - start)
             else:
                 # when val is None, the matched string should remove
                 if phonemes:
@@ -398,18 +368,7 @@ class Rewrite(object):
             phonemes[:] = _phonemes
 
         if logger:
-            # report changes
-            if prev != string:
-                val = repls.pop()
-                args = (string, self.pattern)
-                if not val:
-                    msg = ".. '%s'\tremove %s" % args
-                elif isinstance(val, tuple):
-                    val = ''.join(x.letter for x in val)
-                    msg = ".. '%s'\thangulize %s -> %s" % (args + (val,))
-                else:
-                    msg = ".. '%s'\trewrite %s -> %s" % (args + (val,))
-                logger.info(msg)
+            pass
 
         return string
 
