@@ -39,12 +39,10 @@ def consonant_ui(inp, descriptive=False, verbose=False):
 
 
 def josa_ui(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["5.4.2"]
-    # 실제로 언중은 높은 확률로 조사 '의'는 [ㅔ]로 발음한다.
-    if descriptive:
-        out = re.sub(r"의/J", "에", inp)
-    else:
-        out = inp.replace("/J", "")
+    rule = rule_id2text["5.3.1"]
+    # josa '의' after consonant is pronounced as [ㅣ] by kyubyong
+
+    out = re.sub(r"([ᄀᄁᄂᄃᄄᄅᄆᄇᄈᄉᄊᄌᄍᄎᄏᄐᄑᄒ])ᅴ", r"\1ᅵ", inp)
     gloss(verbose, out, inp, rule)
     return out
 
