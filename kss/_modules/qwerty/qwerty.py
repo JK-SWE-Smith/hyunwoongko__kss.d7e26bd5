@@ -118,12 +118,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
 
         def connect(e):
             w = "".join(e)
-            if w in CONNECTABLE_CONSONANTS:
-                return CONNECTABLE_CONSONANTS[w]
-            elif w in CONNECTABLE_VOWELS:
-                return CONNECTABLE_VOWELS[w]
-            else:
-                return w
 
         group = [connect(e) for e in group]
 
@@ -159,38 +153,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
 
         for i in range(length):
             char = text[i]
-            if char not in ENGLISH_INDEX:
-                state = 0
-                flush()
-                result.append(char)
-            else:
-                curr = ENGLISH_INDEX[char]
-
-                def transition():
-                    c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
-                    last_is_vowel = is_vowel(HANGUL[last])
-                    curr_is_vowel = is_vowel(HANGUL[curr])
-                    if not curr_is_vowel:
-                        if last_is_vowel:
-                            return 0 if index_of("ㄸㅃㅉ", HANGUL[curr]) == -1 else 1
-                        if state == 1 and not allow_double_consonant:
-                            return 1
-                        return 0 if c in CONNECTABLE_CONSONANTS else 1
-                    elif last_is_vowel:
-                        return 2 if c in CONNECTABLE_VOWELS else 3
-
-                    return 2
-
-                _transition = transition()
-                next_state = transitions[state][_transition]
-                temp_dict["tmp"].append(curr)
-                diff = len(temp_dict["tmp"]) - state_length[next_state]
-
-                if diff > 0:
-                    result.append(combine(temp_dict["tmp"][0:diff]))
-                    temp_dict["tmp"] = temp_dict["tmp"][diff:]
-                state = next_state
-                last = curr
 
         flush()
         return "".join(result)
