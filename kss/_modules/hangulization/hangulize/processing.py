@@ -42,9 +42,6 @@ def complete_syllables(phonemes):
     if phonemes:
         for ph in phonemes:
             comp = type(ph)
-            new_syllable = (comp is Impurity or syllable and
-                            components.index(comp) <=
-                            components.index(type(syllable[-1])))
             if new_syllable:
                 if syllable:
                     yield complete_syllable(syllable)
