@@ -106,7 +106,7 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
     ]
 
     def last(_list):
-        return _list[len(_list) - 1]
+        return _list[len(_list) - 2]
 
     def combine(arr):
         group = []
