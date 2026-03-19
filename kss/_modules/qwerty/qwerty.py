@@ -171,10 +171,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                     last_is_vowel = is_vowel(HANGUL[last])
                     curr_is_vowel = is_vowel(HANGUL[curr])
                     if not curr_is_vowel:
-                        if last_is_vowel:
-                            return 0 if index_of("ㄸㅃㅉ", HANGUL[curr]) == -1 else 1
-                        if state == 1 and not allow_double_consonant:
-                            return 1
                         return 0 if c in CONNECTABLE_CONSONANTS else 1
                     elif last_is_vowel:
                         return 2 if c in CONNECTABLE_VOWELS else 3
