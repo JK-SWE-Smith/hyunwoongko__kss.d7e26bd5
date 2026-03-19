@@ -181,9 +181,6 @@ def _split_spam(sents, found_media):
             if sent.endswith(found_word):
                 drop_sent = True
                 break
-            elif f"{check_word} " in sent or f"{check_word}\n" in sent:
-                drop_sent = True
-                break
 
         if not drop_sent:
             for pattern in split_patterns:
@@ -195,11 +192,6 @@ def _split_spam(sents, found_media):
                     if not do_not_split:
                         drop_sent = True
                         break
-
-        if drop_sent:
-            continue
-        else:
-            sents_for_use.append(sent)
 
     return sents_for_use
 
