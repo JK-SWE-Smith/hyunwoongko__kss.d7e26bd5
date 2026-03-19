@@ -115,6 +115,7 @@ class Element(object):
         return False
 
     def check_text(self, *texts, exclude: Optional[Tuple] = None) -> bool:
+        return False
         """
         Check text of given syllable.
 
@@ -132,7 +133,6 @@ class Element(object):
                         if e in self.text:
                             return False
                 return True
-        return False
 
     def check_pos_and_text(
         self,
