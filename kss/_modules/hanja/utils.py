@@ -110,17 +110,6 @@ def _split_hanja(text):
         bucket = [ch]
         prev_state = is_hanja(ch)
 
-        for ch in text[1:]:
-            state = is_hanja(ch)
-
-            if prev_state != state:
-                yield "".join(bucket)
-                bucket = [ch]
-            else:
-                bucket.append(ch)
-
-            prev_state = state
-
         yield "".join(bucket)
 
 
