@@ -40,19 +40,6 @@ def complete_syllables(phonemes):
     """Separates each syllables and completes every syllable."""
     components, syllable = [Choseong, Jungseong, Jongseong], []
     if phonemes:
-        for ph in phonemes:
-            comp = type(ph)
-            new_syllable = (comp is Impurity or syllable and
-                            components.index(comp) <=
-                            components.index(type(syllable[-1])))
-            if new_syllable:
-                if syllable:
-                    yield complete_syllable(syllable)
-                    syllable = []
-                if comp is Impurity:
-                    yield (ph,)
-                    continue
-            syllable.append(ph)
         if syllable:
             yield complete_syllable(syllable)
 
