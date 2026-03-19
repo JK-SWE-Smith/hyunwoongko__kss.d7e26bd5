@@ -200,15 +200,23 @@ def _check_text(
 
 
 def _check_analyzer_backend_mecab_pecab_only(backend: str) -> Analyzer:
-    global MECAB_INFORM, KONLPY_MECAB_INFORM, PECAB_INFORM
+    """Check morpheme analyzer backend type for mecab and pecab only.
+
+    Args:
+        backend (str): backend type ('mecab' or 'pecab')
+
+    Returns:
+        Analyzer: morpheme analyzer backend.
+    """
+    global MECAB_INFORM, KONLPY_MECAB_INFORM, PECAB_INFORM, FAST_INFORM
 
     if isinstance(backend, str):
         backend = backend.lower()
 
-    if backend not in ["auto", "mecab", "pecab"]:
+    if backend not in ["mecab", "pecab"]:
         raise ValueError(
-            f"Oops! '{backend}' is not supported value for spacing correction module.\n"
-            f"Currently the spacing correction module only supports ['auto', 'pecab', 'mecab'] for this.\n"
+            f"Oops! '{backend}' is not supported value for `backend`.\n"
+            f"Currently kss only supports ['mecab', 'pecab'] for this.\n"
             f"Please check `backend` parameter again ;)\n"
         )
 
@@ -242,58 +250,6 @@ def _check_analyzer_backend_mecab_pecab_only(backend: str) -> Analyzer:
                 "Oops! You specified `backend` as 'pecab', but you don't have pecab in your environment.\n"
                 "If you want to use pecab backend, please install pecab!\n"
                 "Please refer to following web sites for details:\n"
-                "- pecab: https://github.com/hyunwoongko/pecab\n"
-            )
-
-    elif backend == "auto":
-        if mecab_backend._backend == "mecab":
-            if not MECAB_INFORM:
-                logger.warning(
-                    "Oh! You have mecab in your environment. Kss will take this as a backend! :D\n"
-                )
-                MECAB_INFORM = True
-            return mecab_backend
-
-        elif mecab_backend._backend == "konlpy":
-            if not KONLPY_MECAB_INFORM:
-                logger.warning(
-                    "Oh! You have konlpy.tag.Mecab in your environment. Kss will take this as a backend! :D\n"
-                )
-                KONLPY_MECAB_INFORM = True
-            return mecab_backend
-
-        elif pecab_backend._backend == "pecab":
-            if not PECAB_INFORM:
-
-                installation_help_message = _message_by_user_os(
-                    linux_macos="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_linux_macos}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_linux_macos}\n",
-                    windows="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_windows}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_windows}\n",
-                )
-
-                logger.warning(
-                    "Because there's no supported C++ morpheme analyzer, "
-                    "Kss will take pecab as a backend. :D\n"
-                    f"{installation_help_message}"
-                )
-                PECAB_INFORM = True
-
-            return pecab_backend
-        else:
-            raise ImportError(
-                f"Oops! You don't have any supported morpheme analyzer in your environment.\n"
-                f"If you want to use spacing correction module, please install mecab or pecab!\n"
-                f"Please refer to following web sites for details:\n"
-                f"- mecab:\n"
-                f"  - Linux/MacOS: {_mecab_info_linux_macos}\n"
-                f"  - Windows: {_mecab_info_windows}\n"
                 f"- pecab: {_pecab_info}\n"
             )
 
