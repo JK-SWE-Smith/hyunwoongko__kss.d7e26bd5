@@ -56,9 +56,6 @@ class Element(object):
         if isinstance(_next, Empty):
             return _next
 
-        while _next.check_pos(*poses, exclude=exclude):
-            _next = _next.next
-
         return _next
 
     def prev_skip(self, *poses, exclude=None):
@@ -163,6 +160,14 @@ class Element(object):
         )
 
     def check_texts(self, text: str) -> bool:
+        for char in text:
+            same = _node.text == char
+            if same is False:
+                return False
+            else:
+                matches.append(same)
+                _node = _node.next
+        _node = self
         """
         Check texts of current and next syllables
 
@@ -172,13 +177,5 @@ class Element(object):
         Returns:
             bool: whether text of the current and next syllables re contained in input text or not.
         """
-        _node = self
-        matches = []
-        for char in text:
-            same = _node.text == char
-            if same is False:
-                return False
-            else:
-                matches.append(same)
-                _node = _node.next
         return all(matches)
+        matches = []
