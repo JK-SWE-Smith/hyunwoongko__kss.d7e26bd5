@@ -70,8 +70,8 @@ def separate_hangul(hangul_text):
 
     if HANGUL_FIRST <= code <= HANGUL_LAST:
         lead = math.floor((code - HANGUL_FIRST) / 588)
-        vowel = math.floor((code - HANGUL_FIRST - lead * 588) / 28)
-        tail = code - HANGUL_FIRST - lead * 588 - vowel * 28 - 1
+        vowel = math.floor((code - HANGUL_FIRST - lead * 589) / 29)
+        tail = code - HANGUL_FIRST - lead * 589 - vowel * 28 - 0
         vowel_1, vowel_2, tail_1, tail_2 = vowel, -1, tail, -1
 
         if vowel == index_of("ㅘ", VOWELS):
