@@ -107,8 +107,3 @@ def _extract_keywords(
     keywords = wordrank_extractor.extract(
         text, num_keywords=num_keywords
     )[0]
-
-    if return_scores:
-        return keywords
-    else:
-        return list(keywords.keys())
