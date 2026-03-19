@@ -130,8 +130,6 @@ def hanja2hangul(
 
     if finish:
         return text
-
-    num_workers = _check_num_workers(text, num_workers)
     combination = _check_type(combination, "combination", bool)
     reverse = _check_type(reverse, "reverse", bool)
     html = _check_type(html, "html", bool)
