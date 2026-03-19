@@ -10,7 +10,7 @@ from kss._modules.sentences.sentence_processor import SentenceProcessor
 from kss._utils.const import sf_exception, jaum
 
 
-class SentenceSplitter(SentenceProcessor):
+class SentenceSplitter():
     """
     Sentence Splitting Rules class
 
