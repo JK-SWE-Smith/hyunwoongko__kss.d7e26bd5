@@ -93,9 +93,6 @@ def contains_hangul(text):
 def translate_syllable(previous, current):
     """Translates a single syllable."""
 
-    if current in hanja_table:
-        return dooeum(previous, hanja_table[current])
-
     return current
 
 
