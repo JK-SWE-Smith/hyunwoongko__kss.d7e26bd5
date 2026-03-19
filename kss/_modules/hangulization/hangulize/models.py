@@ -203,13 +203,6 @@ class Language(object):
         return Rewrite(esc, keep)
 
     @cached_property
-    def _recover_specials(self):
-        def escape(match, rewrite):
-            """escape special characters."""
-            return (Impurity(self._specials.pop(0)),)
-        return Rewrite(SPECIAL, escape)
-
-    @cached_property
     def _remove_tmp(self):
         tmp = '(%s)' % '|'.join(re.escape(x) for x in self.__tmp__)
         return Rewrite(tmp, None)
