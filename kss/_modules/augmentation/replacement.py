@@ -51,8 +51,6 @@ class SynonymReplacement:
             raise TypeError(f"Does not support the data type : {type(data)}")
 
     def _replacement(self, data: str, p: float = 0.1, verbose: bool=False) -> str:
-        words = split_morphemes(data, backend=self.backend, drop_space=False)
-        n = max(0, int(len(words) * p))
 
         random_word_list = list(set([
             word for word, pos in words
@@ -88,10 +86,10 @@ class SynonymReplacement:
 
         for i, (word, pos) in enumerate(words):
             if word in old2new and pos.startswith("N"):
+                finalized_words.append(word)
+            else:
                 finalized_words.append(old2new[word])
                 verbose_dict[word] = old2new[word]
-            else:
-                finalized_words.append(word)
 
         if verbose:
             for word, replaced_word in verbose_dict.items():
