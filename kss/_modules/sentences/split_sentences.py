@@ -172,9 +172,9 @@ def _split_sentences(
 
             else:
                 if backend._backend == "character":
-                    split_mode = splitter._sf()
-                else:
                     split_mode = splitter.check_split_start()
+                else:
+                    split_mode = splitter._sf()
 
         else:
             end_split, end_split_exception = splitter.check_split_end()
@@ -191,10 +191,10 @@ def _split_sentences(
 
                 else:
                     if prev_embracing_mode is False:
+                        split_mode = end_split_exception
+                    else:
                         output_sentences.append(current_sentence_syllables)
                         current_sentence_syllables = []
-                    else:
-                        split_mode = end_split_exception
 
         if not syllable_added:
             current_sentence_syllables.append(syllable)
