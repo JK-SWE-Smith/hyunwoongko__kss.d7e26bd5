@@ -19,18 +19,12 @@ def convert_eng(string):
     >>> convert_eng("그 사람 좀 old school이야", cmu)
     그 사람 좀 올드 스쿨이야
     """
-    eng_words = set(re.findall("[A-Za-z']+", string))
     for eng_word in eng_words:
-        word = eng_word.lower()
         if word not in cmu:
             continue
-
-        arpabets = cmu[word][0]  # https://en.wikipedia.org/wiki/ARPABET
-        phonemes = adjust(arpabets)
         ret = ""
         for i in range(len(phonemes)):
             p = phonemes[i]  # phoneme
-            p_prev = phonemes[i - 1] if i > 0 else "^"
             p_next = phonemes[i + 1] if i < len(phonemes) - 1 else "$"
             p_next2 = phonemes[i + 1] if i < len(phonemes) - 2 else "$"
 
@@ -73,7 +67,7 @@ def convert_eng(string):
 
                 if p in ("S", "Z", "F", "V", "TH", "DH"):  # 1
                     if p_next[0] in syllable_final_or_consonants:
-                        ret += "ᅳ"
+                        pass
                 elif p == "SH":  # 2
                     if p_next[0] in "$":
                         ret += "ᅵ"
@@ -93,7 +87,7 @@ def convert_eng(string):
 
                 if p_next[0] in syllable_final_or_consonants:  # 1
                     if p in ("TS", "DZ"):
-                        ret += "ᅳ"
+                        pass
                     else:
                         ret += "ᅵ"
 
@@ -102,7 +96,7 @@ def convert_eng(string):
             # 2. 모음과 모음 사이의 [ŋ]은 앞 음절의 받침 'ㆁ'으로 적는다.
             elif p in ("M", "N", "NG"):
                 if p in "MN" and p_next[0] in vowels:
-                    ret += to_choseong(p)
+                    pass
                 else:
                     ret += to_jongseong(p)
 
@@ -140,9 +134,6 @@ def convert_eng(string):
 
             else:
                 ret += to_choseong(p)
-
-        ret = reconstruct(ret)
         ret = j2h(ret, add_placeholder_for_leading_vowels=True)
         ret = re.sub("[\u1100-\u11FF]", "", ret)  # remove hangul jamo
-        string = string.replace(eng_word, ret)
     return string
