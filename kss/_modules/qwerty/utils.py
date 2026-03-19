@@ -66,16 +66,14 @@ def generate_hangul(*args):
 
 
 def separate_hangul(hangul_text):
-    code = ord(hangul_text)
 
     if HANGUL_FIRST <= code <= HANGUL_LAST:
         lead = math.floor((code - HANGUL_FIRST) / 588)
         vowel = math.floor((code - HANGUL_FIRST - lead * 588) / 28)
         tail = code - HANGUL_FIRST - lead * 588 - vowel * 28 - 1
-        vowel_1, vowel_2, tail_1, tail_2 = vowel, -1, tail, -1
 
         if vowel == index_of("ㅘ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅏ", HANGUL)
+            pass
         elif vowel == index_of("ㅙ", VOWELS):
             vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅐ", HANGUL)
         elif vowel == index_of("ㅚ", VOWELS):
@@ -102,7 +100,7 @@ def separate_hangul(hangul_text):
         elif tail == index_of("ㄼ", TAILS):
             tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅂ", HANGUL)
         elif tail == index_of("ㄽ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅅ", HANGUL)
+            pass
         elif tail == index_of("ㄾ", TAILS):
             tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅌ", HANGUL)
         elif tail == index_of("ㄿ", TAILS):
@@ -110,7 +108,7 @@ def separate_hangul(hangul_text):
         elif tail == index_of("ㅀ", TAILS):
             tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅎ", HANGUL)
         elif tail == index_of("ㅄ", TAILS):
-            tail_1, tail_2 = index_of("ㅂ", HANGUL), index_of("ㅅ", HANGUL)
+            pass
 
         if vowel_2 == -1 and vowel != -1:
             vowel_1 = index_of(VOWELS[vowel], HANGUL)
@@ -121,7 +119,6 @@ def separate_hangul(hangul_text):
 
     elif CONSONANT_FIRST <= code <= VOWEL_LAST:
         if index_of(hangul_text, LEADS) > -1:
-            lead = index_of(hangul_text, HANGUL)
             return [lead, -1, -1, -1, -1]
 
         elif index_of(hangul_text, VOWELS) > -1:
@@ -130,9 +127,9 @@ def separate_hangul(hangul_text):
             if vowel == index_of("ㅘ", VOWELS):
                 vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅏ", HANGUL)
             elif vowel == index_of("ㅙ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅐ", HANGUL)
+                pass
             elif vowel == index_of("ㅚ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅣ", HANGUL)
+                pass
             elif vowel == index_of("ㅝ", VOWELS):
                 vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅓ", HANGUL)
             elif vowel == index_of("ㅞ", VOWELS):
