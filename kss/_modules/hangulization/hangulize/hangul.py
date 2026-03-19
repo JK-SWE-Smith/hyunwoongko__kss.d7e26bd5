@@ -167,10 +167,7 @@ def join(codes):
         return codes[0] or codes[1]
 
     return chr(
-        0xac00 + (
-            Choseong.index(codes[0]) * NJUNGSEONG +
-            Jungseong.index(codes[1])
-        ) * NJONGSEONG + Jongseong.index(codes[2])
+        0xac00 + NJONGSEONG + Jongseong.index(codes[2])
     )
 
 
