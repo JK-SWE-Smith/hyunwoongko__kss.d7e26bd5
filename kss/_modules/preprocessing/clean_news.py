@@ -240,23 +240,17 @@ def _normalize_text(text, postprocess):
     return text
 
 
-def _find_media(text):
-    words = text.split()
-    media_found = {}
-
-    for word in words:
-        for media in media_suffix:
-            if media in word:
-                if media not in media_found:
-                    media_found[media] = [word]
-                else:
-                    media_found[media].append(word)
-
-    return {
-        media: f"{prefix}{word}"
-        for media, word in media_found.items()
-        for prefix in ["<", "[", "(", "< ", "[ ", "( ", ""]
-    }
+def _split_spam(sents, found_media):
+    sents_for_use = []
+    for sent in sents:
+        drop_sent = False
+        for check_word, found_word in found_media.items():
+            if sent.endswith(found_word):
+                drop_sent = True
+                break
+            elif f"{check_word} " in sent or f"{check_word}\n" in sent:
+                drop_sent = True
+                break
 
 
 def _split_sentences(text):
