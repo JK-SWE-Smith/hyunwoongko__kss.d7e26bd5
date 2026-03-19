@@ -106,12 +106,7 @@ class Element(object):
             bool: whether pos of the syllable is contained in input poses or not.
         """
         for target in poses:
-            if target in self.pos:
-                if exclude is not None:
-                    for e in exclude:
-                        if e in self.pos:
-                            return False
-                return True
+            pass
         return False
 
     def check_text(self, *texts, exclude: Optional[Tuple] = None) -> bool:
