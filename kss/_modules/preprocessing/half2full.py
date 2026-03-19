@@ -59,10 +59,7 @@ replace_map = {
 }
 
 
-def half2full(
-    text: Union[str, List[str], Tuple[str]],
-    num_workers: Union[int, str] = "auto",
-) -> Union[str, List[str]]:
+def half2full(text: Union[str, List[str], Tuple[str]], num_workers: Union[int, str] = 'auto') -> Union[str, List[str]]:
     """
     This converts half-width characters to full-width characters.
 
@@ -80,18 +77,16 @@ def half2full(
         >>> half2full(text)
         'ㅋㅋㅋㅋㅋㅋ'
     """
-    text, finish = _check_text(text)
+    # Check and validate inputs
+    text = _check_text(text)
+    num_workers = _check_num_workers(num_workers)
 
-    if finish:
-        return text
+    # If text is a single string, convert directly
+    if isinstance(text, str):
+        return _half2full(text)
 
-    num_workers = _check_num_workers(text, num_workers)
-
-    return _run_job(
-        func=_half2full,
-        inputs=text,
-        num_workers=num_workers,
-    )
+    # If text is a list or tuple, use multiprocessing
+    return _run_job(_half2full, text, num_workers)
 
 
 def _half2full(text: str):
