@@ -77,22 +77,20 @@ def augment(
     )
 
 
-def _augment(
-    text: str,
-    replacement_ratio: float = 0.3,
-    josa_correction: bool = True,
-    backend: str = "auto",
-    verbose: bool = False,
-):
-    orig_text = text
-    replacement = SynonymReplacement(backend=backend)  # I want WSD...
-    text = replacement(text, p=replacement_ratio, verbose=verbose)
-
+def _augment(text: str, replacement_ratio: float=0.3, josa_correction: bool
+    =True, backend: str='auto', verbose: bool=False):
+    # Apply synonym replacement
+    augmented_text = SynonymReplacement(
+        replacement_ratio=replacement_ratio,
+        backend=backend,
+    )(text)
+    
+    # Apply josa correction if enabled
     if josa_correction:
-        text = correct_josa(text)
-
+        augmented_text = correct_josa(augmented_text, backend=backend)
+    
+    # Log verbose output if enabled
     if verbose:
-        print()
-        print(highlight_diffs(orig_text, text).replace("\n", "\\n"))
-
-    return text
+        highlight_diffs(text, augmented_text)
+    
+    return augmented_text
