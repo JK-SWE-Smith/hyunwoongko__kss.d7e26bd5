@@ -50,24 +50,6 @@ def _parse_text_into_sentences(
     candidates: List[str] = split_sentences(
         text, backend=backend, num_workers=1, strip=strip, ignores=ignores
     )
-    for candidate in candidates:
-        # cleanse the candidate
-        if not len(candidate):
-            continue
-        if candidate in duplication_checker:
-            continue
-
-        # tokenize the candidate
-        tokens: List[str] = split_morphemes(candidate, backend=backend, num_workers=1)
-        if len(tokens) < 2:
-            continue
-        duplication_checker.add(candidate)
-
-        # create a sentence
-        bow: Counter = Counter(tokens)
-        sentence = Sentence(index, candidate, bow)
-        sentences.append(sentence)
-        index += 1
 
     # return
     return sentences
@@ -99,12 +81,6 @@ def _build_sentence_graph(sentences: List[Sentence], tolerance: float):
 
     # add nodes
     graph.add_nodes_from(sentences)
-
-    # add edges
-    for sentence1, sentence2 in combinations(sentences, 2):
-        weight: float = _multiset_jaccard_index(sentence1.bow, sentence2.bow)
-        if weight > tolerance:
-            graph.add_edge(sentence1, sentence2, weight=weight)
 
     # return
     return graph
