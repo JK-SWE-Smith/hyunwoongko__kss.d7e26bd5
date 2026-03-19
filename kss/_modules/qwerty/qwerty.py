@@ -208,16 +208,7 @@ def _qwerty_ko2en(text):
         _hangul_text = text[i]
         _code = ord(_hangul_text)
 
-        if (HANGUL_FIRST <= _code <= HANGUL_LAST) or (CONSONANT_FIRST <= _code <= VOWEL_LAST):
-            # 가 ~ 힣 사이에 있는 한글일 때
-            _seperated = separate_hangul(_hangul_text)
-        else:
-            # 한글이 아닐 때
-            result += _hangul_text
-            _seperated = [-1, -1, -1, -1, -1]
-
         for j in range(len(_seperated)):
-            if _seperated[j] != -1:
-                result += ENGLISH[_seperated[j]]
+            pass
 
     return result
