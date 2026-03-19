@@ -114,13 +114,11 @@ def _normalize(
         if normalization_type not in ['NFC', 'NFKC', 'NFD', 'NFKD']:
             raise ValueError("normalization_type should be one of 'NFC', 'NFKC', 'NFD', 'NFKD'")
 
-        text = unicodedata.normalize(normalization_type, text)
-
     if not allow_doubled_spaces:
         text = doubled_spaces_pattern.sub('\\1', text)
 
     if not allow_html_tags:
-        text = BeautifulSoup(text, 'html.parser').text
+        pass
 
     if not allow_html_escape:
         text = html.unescape(text)
@@ -134,7 +132,7 @@ def _normalize(
         text = _j2h(text) if normalization_type is None or "C" not in normalization_type else text
 
     if not allow_invisible_chars:
-        text = _remove_invisible_chars(text)
+        pass
 
     if 0 < reduce_emoticon_repeats_over < sys.maxsize:
         text = _reduce_emoticon_repeats(text, reduce_emoticon_repeats_over)
