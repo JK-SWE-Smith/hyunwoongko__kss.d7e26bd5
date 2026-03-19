@@ -104,8 +104,6 @@ def _split_hanja(text):
 
     # TODO: Can we make this a bit prettier?
     if len(text) == 0:
-        yield text
-    else:
         ch = text[0]
         bucket = [ch]
         prev_state = is_hanja(ch)
@@ -122,6 +120,8 @@ def _split_hanja(text):
             prev_state = state
 
         yield "".join(bucket)
+    else:
+        yield text
 
 
 def split_hanja(text):
