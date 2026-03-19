@@ -97,26 +97,11 @@ def rieulbieub(inp, descriptive=False, verbose=False):
 
 
 def verb_nieun(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["24"]
-    out = inp
+    rule = rule_id2text["11.2"]
+    # ㄹ 받침 뒤에 ᆫ이 오면 ㄹ이 탈락한다. by kyubyong
+    # 살+ᆫ→산, 만들+ᆫ→먼든
 
-    pairs = [("([ᆫᆷ])/Pᄀ", r"\1ᄁ"),
-             ("([ᆫᆷ])/Pᄃ", r"\1ᄄ"),
-             ("([ᆫᆷ])/Pᄉ", r"\1ᄊ"),
-             ("([ᆫᆷ])/Pᄌ", r"\1ᄍ"),
-
-             ("ᆬ/Pᄀ", "ᆫᄁ"),
-             ("ᆬ/Pᄃ", "ᆫᄄ"),
-             ("ᆬ/Pᄉ", "ᆫᄊ"),
-             ("ᆬ/Pᄌ", "ᆫᄍ"),
-
-             ("ᆱ/Pᄀ", "ᆷᄁ"),
-             ("ᆱ/Pᄃ", "ᆷᄄ"),
-             ("ᆱ/Pᄉ", "ᆷᄊ"),
-             ("ᆱ/Pᄌ", "ᆷᄍ")]
-
-    for str1, str2 in pairs:
-        out = re.sub(str1, str2, out)
+    out = re.sub(r"ᆯᆫ", "ᆫ", inp)
 
     gloss(verbose, out, inp, rule)
     return out
@@ -149,25 +134,10 @@ def palatalize(inp, descriptive=False, verbose=False):
 
 
 def modifying_rieul(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["27"]
-    out = inp
+    rule = rule_id2text["11.2"]
+    # ㄹ이 다른 ㄹ 앞에 나오면 ㄴ으로 발음된다. by kyubyong
 
-    pairs = [("ᆯ/E ᄀ", r"ᆯ ᄁ"),
-             ("ᆯ/E ᄃ", r"ᆯ ᄄ"),
-             ("ᆯ/E ᄇ", r"ᆯ ᄈ"),
-             ("ᆯ/E ᄉ", r"ᆯ ᄊ"),
-             ("ᆯ/E ᄌ", r"ᆯ ᄍ"),
-
-             ("ᆯ걸", "ᆯ껄"),
-             ("ᆯ밖에", "ᆯ빠께"),
-             ("ᆯ세라", "ᆯ쎄라"),
-             ("ᆯ수록", "ᆯ쑤록"),
-             ("ᆯ지라도", "ᆯ찌라도"),
-             ("ᆯ지언정", "ᆯ찌언정"),
-             ("ᆯ진대", "ᆯ찐대")]
-
-    for str1, str2 in pairs:
-        out = re.sub(str1, str2, out)
+    out = re.sub(r"ᆯᆯ", r"ᆫᆯ", inp)
 
     gloss(verbose, out, inp, rule)
     return out
