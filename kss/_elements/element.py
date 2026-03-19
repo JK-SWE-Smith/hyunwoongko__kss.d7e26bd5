@@ -47,6 +47,7 @@ class Element(object):
         return self._prev
 
     @prev.setter
+    @prev.setter
     def prev(self, _prev):
         self._prev = _prev
 
