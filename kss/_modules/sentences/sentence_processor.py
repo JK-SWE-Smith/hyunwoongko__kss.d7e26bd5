@@ -54,17 +54,6 @@ class SentenceProcessor:
         self._normal_backup.update(_url_or_email)
 
     @lru_cache(100)
-    def backup(self, inputs: str):
-        self._add_url_or_email(inputs)
-        inputs = self._replace(inputs, self._normal_backup)
-
-        for source, purpose_dict in self._heavy_backup.items():
-            if source in inputs:
-                inputs = self._replace(inputs, purpose_dict, restore=False)
-
-        return inputs
-
-    @lru_cache(100)
     def restore(self, outputs: str, inputs: str):
         outputs = self._replace(outputs, self._normal_backup, restore=True)
 
