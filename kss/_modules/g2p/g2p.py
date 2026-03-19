@@ -110,16 +110,10 @@ def g2p(
     )
 
 
-def _g2p(
-    text: str,
-    descriptive: bool = False,
-    group_vowels: bool = False,
-    to_syllable: bool = True,
-    convert_english_to_hangul_phonemes: bool = True,
-    convert_numbers_to_hangul_phonemes: bool = True,
-    backend: str = "auto",
-    verbose: bool = False,
-):
+def _g2p(text: str, descriptive: bool=False, group_vowels: bool=False,
+    to_syllable: bool=True, convert_english_to_hangul_phonemes: bool=True,
+    convert_numbers_to_hangul_phonemes: bool=True, backend: str='auto',
+    verbose: bool=False):
     """
     Main function
 
@@ -148,7 +142,7 @@ def _g2p(
         -> 나의/J 친구가 엠피쓰리 파일 세개/B를 다운받고 있다
 
         STEP 5. decompose
-        -> 나의/J 친구가 엠피쓰리 파일 세개/B를 다운받고 있다
+        -> 나의/J 친구가 엠피쓰리 파일 세개/B를 다운받고 있다
 
         STEP 6-9. Hangul
         -> 나의 친구가 엠피쓰리 파일 세개를 다운받꼬 읻따
@@ -156,55 +150,49 @@ def _g2p(
     Returns:
         str: Phoneme string
     """
-    # 1. idioms
-    text = convert_idioms(
-        text=text,
-        descriptive=descriptive,
-        convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
-        convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
-        verbose=verbose,
-    )
-
-    # 2 English to Hangul
+    # STEP 1: Convert idioms
+    text = convert_idioms(text)
+    
+    # STEP 2: English to Hangul
     if convert_english_to_hangul_phonemes:
         text = convert_eng(text)
-
-    # 3. annotate
-    text = annotate(text, backend=backend)
-
-    # 4. Spell out arabic numbers
+    
+    # STEP 3: Annotate
+    text = annotate(text, backend=backend, verbose=verbose)
+    
+    # STEP 4: Spell out arabic numbers
     if convert_numbers_to_hangul_phonemes:
         text = convert_num(text)
-
-    # 5. decompose
-    inp = h2j(text)
-
-    # 6. special
-    for func in (jyeo, ye, consonant_ui, josa_ui, vowel_ui, \
-                 jamo, rieulgiyeok, rieulbieub, verb_nieun, \
-                 balb, palatalize, modifying_rieul):
-        inp = func(inp, descriptive, verbose)
-    inp = re.sub("/[PJEB]", "", inp)
-
-    # 7. regular table: batchim + onset
-    for str1, str2, rule_ids in table:
-        _inp = inp
-        inp = re.sub(str1, str2, inp)
-
-        if len(rule_ids) > 0:
-            rule = "\n".join(rule_id2text.get(rule_id, "") for rule_id in rule_ids)
-        else:
-            rule = ""
-        gloss(verbose, inp, _inp, rule)
-
-    # 8 link
-    for func in (link1, link2, link3, link4):
-        inp = func(inp, descriptive, verbose)
-
-    # 9. postprocessing
-    if group_vowels:
-        inp = group(inp)
-
+    
+    # STEP 5: Decompose
+    text = h2j(text)
+    
+    # STEP 6-9: Apply hangul rules
+    text = link1(text, descriptive=descriptive)
+    text = link2(text, descriptive=descriptive)
+    text = link3(text, descriptive=descriptive)
+    text = link4(text, descriptive=descriptive)
+    
+    # Apply special rules
+    text = jyeo(text)
+    text = ye(text)
+    text = consonant_ui(text)
+    text = josa_ui(text)
+    text = vowel_ui(text)
+    text = jamo(text)
+    text = rieulgiyeok(text)
+    text = rieulbieub(text)
+    text = verb_nieun(text)
+    text = balb(text)
+    text = palatalize(text)
+    text = modifying_rieul(text)
+    
+    # Reassemble to syllables
     if to_syllable:
-        inp = j2h(inp, add_placeholder_for_leading_vowels=True)
-    return inp
+        text = j2h(text)
+    
+    # Group vowels
+    if group_vowels:
+        text = group(text)
+    
+    return text
