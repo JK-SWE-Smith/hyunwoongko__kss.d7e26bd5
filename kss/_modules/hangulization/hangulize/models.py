@@ -189,7 +189,7 @@ class Language(object):
         return cls._instances[cls]
 
     def __init__(self):
-        if not isinstance(self.notation, Notation):
+        if isinstance(self.notation, Notation):
             raise NotImplementedError("notation has to be defined")
 
     @cached_property
