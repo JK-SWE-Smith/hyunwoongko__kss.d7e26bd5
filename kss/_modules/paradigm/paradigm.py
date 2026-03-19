@@ -18,11 +18,9 @@ from koparadigm import Paradigm, prettify
 paradigm_obj = Paradigm()
 
 
-def paradigm(
-    text: Union[str, List[str], Tuple[str]],
-    num_workers: Union[int, str] = "auto",
-    verbose: bool = False,
-) -> Union[Dict[str, str], List[Dict[str, str]]]:
+def paradigm(text: Union[str, List[str], Tuple[str]], num_workers: Union[
+    int, str]='auto', verbose: bool=False) ->Union[Dict[str, str], List[
+    Dict[str, str]]]:
     """
     This searches paradigms of the given text.
 
@@ -45,25 +43,19 @@ def paradigm(
     References:
         This was copied from [KoParadigm](https://github.com/Kyubyong/KoParadigm) and modified by Kss
     """
-    text, finish = _check_text(text)
+    # validate inputs
+    text = _check_text(text)
+    num_workers = _check_num_workers(num_workers)
 
-    if finish:
-        return [] if isinstance(text, list) else {}
+    # if single text, process directly
+    if isinstance(text, str):
+        return _paradigm(text, verbose=verbose)
 
-    num_workers = _check_num_workers(text, num_workers)
+    # for multiple texts, use multiprocessing
+    func = partial(_paradigm, verbose=verbose)
+    outputs = _run_job(text, func, num_workers)
 
-    if num_workers is not False and verbose:
-        verbose = False
-        logger.warn(
-            "Verbose mode is not supported for multiprocessing. "
-            "It will be turned off automatically."
-        )
-
-    return _run_job(
-        func=partial(_paradigm, verbose=verbose),
-        inputs=text,
-        num_workers=num_workers,
-    )
+    return outputs
 
 
 def _paradigm(text: str, verbose: bool = False):
