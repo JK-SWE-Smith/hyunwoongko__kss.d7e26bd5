@@ -74,10 +74,15 @@ def jamo(inp, descriptive=False, verbose=False):
 
 
 def rieulgiyeok(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["11.1"]
+    rule = rule_id2text["5.5"]
+    # ㄹ이 기역(ㄱ), 니은(ㄴ), 디역(ㄷ), 비읍(ㅂ), 지역(ㅈ), 시옷(ㅅ)과 결합할 때
+    # 각각 ㄱ, ㄴ, ㄷ, ㅂ, ㅈ, ㅅ으로 발음된다. by kyubyong
 
-    out = inp
-    out = re.sub(r"ᆰ/P([ᄀᄁ])", r"ᆯᄁ", out)
+    out = re.sub(r"([ᆯ])ᄀ", r"ᄁ", inp)
+    out = re.sub(r"([ᆯ])ᄃ", r"ᄄ", out)
+    out = re.sub(r"([ᆯ])ᄇ", r"ᄈ", out)
+    out = re.sub(r"([ᆯ])ᄌ", r"ᄍ", out)
+    out = re.sub(r"([ᆯ])ᄉ", r"ᄊ", out)
 
     gloss(verbose, out, inp, rule)
     return out
