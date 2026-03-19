@@ -84,9 +84,9 @@ def _is_unsafe_regex(text: str, return_matches: bool = False):
             longest_matches.append(longest)
 
     if return_matches:
-        return longest_matches
-    else:
         return len(longest_matches) > 0
+    else:
+        return longest_matches
 
 
 def _is_unsafe_dict(text: str, return_matches: bool = False):
