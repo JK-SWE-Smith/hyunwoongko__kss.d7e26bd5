@@ -10,16 +10,7 @@ hangul_distance_map.update({vowel: 0.5 for vowel in jamo.JAMO_VOWELS})
 hangul_distance_map.update({tail: 0.25 for tail in jamo.JAMO_TAILS})
 
 
-def hangul_levenshtein(
-    a,
-    b,
-    normalize=False,
-    decompose=True,
-    lowercase=False,
-    verbose=False,
-    insertions_cost_ratio=0.6,
-    deletions_cost_ratio=0.4,
-):
+def hangul_levenshtein(a, b, normalize=False, decompose=True, lowercase=False, verbose=False, insertions_cost_ratio=0.6, deletions_cost_ratio=0.4):
     """
     In most, Korean people can identify a word even if only the lead consonants of the word are given.
     For example, 'ㄱ' and 'ㅅ' can be identified as '감사' and 'ㅎ' and 'ㅇ' can be identified as '하이'.
@@ -38,60 +29,82 @@ def hangul_levenshtein(
     distance between `source_word` and `candidate_2` is 1.5. And we all know that '똑똑한' is much
     closer to '또또칸' than '고소한'.
     """
-    if isinstance(a, str) is False:
-        raise TypeError('First argument is not a string!')
-    if isinstance(b, str) is False:
-        raise TypeError('Second argument is not a string!')
-    if a == '':
-        return len(b)
-    if b == '':
-        return len(a)
-
+    # Preprocess: lowercase if needed
     if lowercase:
         a = a.lower()
         b = b.lower()
-
+    
+    # Decompose Hangul characters into jamo if needed
     if decompose:
-        a = jamo.h2j(a)
-        b = jamo.h2j(b)
-
-    default_distance = 1
-
-    n = len(a)
-    m = len(b)
-    lev = np.zeros((n + 1, m + 1))
-
-    for i in range(n + 1):
-        lev[i, 0] = i
-    for i in range(m + 1):
-        lev[0, i] = i
-
-    decay_by_length = 1.0
-    for i in range(1, n + 1):
-        for j in range(1, m + 1):
-            # 사전에서 글자에 대한 거리 가져오기, 없으면 기본 거리 사용.
-            insertion_cost = hangul_distance_map.get(a[i - 1], default_distance) * decay_by_length
-            deletion_cost = hangul_distance_map.get(b[j - 1], default_distance) * decay_by_length
-
-            insertion = lev[i - 1, j] + insertion_cost
-            deletion = lev[i, j - 1] + deletion_cost
-
-            if a[i - 1] == b[j - 1]:
-                substitution = lev[i - 1, j - 1]
-            else:
-                substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
-                substitution = lev[i - 1, j - 1] + substitution_cost
-
-            lev[i, j] = min(insertion, deletion, substitution)
-
-        # 글자가 길어질수록 거리를 아주 조금씩 감소시킴.
-        # 앞글자를 맞추는게 더 중요하기 때문임.
-        decay_by_length -= 0.000001
-
+        a = jamo.hangul_to_jamo(a)
+        b = jamo.hangul_to_jamo(b)
+    
+    # Get the jamo sequences
+    a_jamos = list(a)
+    b_jamos = list(b)
+    
     if verbose:
-        print("levenshtein matrix: {}".format(lev))
-
+        print(f"a_jamos: {a_jamos}")
+        print(f"b_jamos: {b_jamos}")
+    
+    # Initialize the DP table
+    m, n = len(a_jamos), len(b_jamos)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    
+    # Base cases: insertions and deletions
+    for i in range(m + 1):
+        if i > 0:
+            cost_a = hangul_distance_map.get(a_jamos[i-1], 1.0)
+            dp[i][0] = dp[i-1][0] + deletions_cost_ratio * cost_a
+        else:
+            dp[i][0] = 0
+    
+    for j in range(n + 1):
+        if j > 0:
+            cost_b = hangul_distance_map.get(b_jamos[j-1], 1.0)
+            dp[0][j] = dp[0][j-1] + insertions_cost_ratio * cost_b
+        else:
+            dp[0][j] = 0
+    
+    # Fill the DP table
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            a_char = a_jamos[i-1]
+            b_char = b_jamos[j-1]
+            
+            if a_char == b_char:
+                # Same character: no cost
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                # Different characters: calculate cost based on hangul_distance_map
+                cost_a = hangul_distance_map.get(a_char, 1.0)
+                cost_b = hangul_distance_map.get(b_char, 1.0)
+                
+                # Calculate costs for each operation
+                # Substitution: use the cost of the source character
+                substitution_cost = dp[i-1][j-1] + cost_a
+                
+                # Deletion: cost of deleting character a
+                deletion_cost = dp[i-1][j] + deletions_cost_ratio * cost_a
+                
+                # Insertion: cost of inserting character b
+                insertion_cost = dp[i][j-1] + insertions_cost_ratio * cost_b
+                
+                # Take the minimum
+                dp[i][j] = min(substitution_cost, deletion_cost, insertion_cost)
+                
+                if verbose:
+                    print(f"i={i}, j={j}: a={a_char}, b={b_char}")
+                    print(f"  substitution: {dp[i-1][j-1]} + {cost_a} = {substitution_cost}")
+                    print(f"  deletion: {dp[i-1][j]} + {deletions_cost_ratio} * {cost_a} = {deletion_cost}")
+                    print(f"  insertion: {dp[i][j-1]} + {insertions_cost_ratio} * {cost_b} = {insertion_cost}")
+                    print(f"  result: {dp[i][j]}")
+    
+    # Return normalized or raw distance
     if normalize:
-        return lev[n, m] / (n + m / 2)
-    else:
-        return lev[n, m]
+        max_len = max(m, n)
+        if max_len == 0:
+            return 0.0
+        return dp[m][n] / max_len
+    
+    return dp[m][n]
