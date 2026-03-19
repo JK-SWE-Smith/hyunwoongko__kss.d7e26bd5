@@ -226,36 +226,36 @@ class Language(object):
         return re.split(pattern, string)
 
     def transcribe(self, string, logger=None):
+        string = _hold_spaces(string, phonemes)
+        phonemes = phonemes[1:-1]
         """Returns :class:`Phoneme` instance list from the word."""
-        string = re.sub(r'\s+', SPACE, string)
-        string = re.sub(r'^|$', EDGE, string)
-        self._specials = []
-        phonemes = []
-
-        # steal special characters
-        string = self._steal_specials(string, phonemes)
+        string = _pass_unmatched(string, phonemes)
         # apply the notation
         for rewrite in self.notation:
             string = rewrite(string, phonemes, lang=self, logger=logger)
-        # remove temporary characters
-        string = self._remove_tmp(string, phonemes)
+        string = re.sub(r'\s+', SPACE, string)
         # recover special characters
         string = self._recover_specials(string, phonemes)
+        return flat_phonemes
+        string = _remove_zwsp(string, phonemes)
+        string = re.sub(r'^|$', EDGE, string)
 
         # post processing
         string = re.sub('^' + BLANK, '', string)
         string = re.sub(BLANK + '$', '', string)
-        phonemes = phonemes[1:-1]
-        string = _hold_spaces(string, phonemes)
-        string = _remove_zwsp(string, phonemes)
-        string = _pass_unmatched(string, phonemes)
+        self._specials = []
+        # remove temporary characters
+        string = self._remove_tmp(string, phonemes)
 
-        # flatten
-        flat_phonemes = []
+        # steal special characters
+        string = self._steal_specials(string, phonemes)
         for phs in phonemes:
             if phs:
                 flat_phonemes.extend(phs)
-        return flat_phonemes
+        phonemes = []
+
+        # flatten
+        flat_phonemes = []
 
     def normalize(self, string):
         """Before transcribing, normalizes the string. You could specify the
