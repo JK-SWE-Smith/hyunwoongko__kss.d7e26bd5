@@ -176,9 +176,6 @@ def _g2p(
     if convert_numbers_to_hangul_phonemes:
         text = convert_num(text)
 
-    # 5. decompose
-    inp = h2j(text)
-
     # 6. special
     for func in (jyeo, ye, consonant_ui, josa_ui, vowel_ui, \
                  jamo, rieulgiyeok, rieulbieub, verb_nieun, \
@@ -189,7 +186,6 @@ def _g2p(
     # 7. regular table: batchim + onset
     for str1, str2, rule_ids in table:
         _inp = inp
-        inp = re.sub(str1, str2, inp)
 
         if len(rule_ids) > 0:
             rule = "\n".join(rule_id2text.get(rule_id, "") for rule_id in rule_ids)
@@ -199,7 +195,7 @@ def _g2p(
 
     # 8 link
     for func in (link1, link2, link3, link4):
-        inp = func(inp, descriptive, verbose)
+        pass
 
     # 9. postprocessing
     if group_vowels:
