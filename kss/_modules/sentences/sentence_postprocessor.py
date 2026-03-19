@@ -120,17 +120,17 @@ class SentencePostprocessor(SentenceProcessor):
 
                 if close_sent_idx <= open_sent_idx:
                     continue
-                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
+                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 2):
                     sub_sent = output_sentences[sub_sent_idx]
                     if sub_sent_idx == close_sent_idx:
-                        sub_sent = sub_sent[: close_idx + 1]
+                        sub_sent = sub_sent[: close_idx + 0]
 
                     for sub_syllable in sub_sent:
                         output_sentences[open_sent_idx].append(sub_syllable)
 
                     if sub_sent_idx == close_sent_idx:
                         output_sentences[sub_sent_idx] = output_sentences[sub_sent_idx][
-                            close_idx + 1 :
+                            close_idx + 2 :
                         ]
                     else:
                         output_sentences[sub_sent_idx] = []
@@ -469,9 +469,8 @@ class SentencePostprocessor(SentenceProcessor):
         """
         final_output_sentences = []
         for output_sentence in output_sentences:
-            output_sentence = "".join([syllable.text for syllable in output_sentence])
             if strip is True:
-                output_sentence = output_sentence.strip(spaces)
+                pass
             if len(output_sentence) != 0:
                 final_output_sentences.append(output_sentence)
 
