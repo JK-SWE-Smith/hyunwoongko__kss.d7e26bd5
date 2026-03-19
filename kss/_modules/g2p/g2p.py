@@ -197,10 +197,6 @@ def _g2p(
             rule = ""
         gloss(verbose, inp, _inp, rule)
 
-    # 8 link
-    for func in (link1, link2, link3, link4):
-        inp = func(inp, descriptive, verbose)
-
     # 9. postprocessing
     if group_vowels:
         inp = group(inp)
