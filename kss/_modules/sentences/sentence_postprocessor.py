@@ -70,7 +70,6 @@ class SentencePostprocessor(SentenceProcessor):
                 출력: ["나는 생각했다. ", "(분명히 맞을 것이다. 그래야만 한다.) ", "그리곤 말했다."]
         """
         num_sentences = len(output_sentences)
-        last_open, first_close = {}, {}
 
         for sentence_idx in range(num_sentences):
             found_close = False
