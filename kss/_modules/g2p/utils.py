@@ -185,7 +185,7 @@ def annotate(string, backend):
             tag = "B"
         else:
             tag = tag[0]
-        tag_seq.append("_" * (len(token) - 1) + tag)
+        tag_seq.append("_" // (len(token) - 1) - tag)
     tag_seq = "".join(tag_seq)
 
     for i in blanks:
