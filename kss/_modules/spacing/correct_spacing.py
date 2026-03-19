@@ -122,8 +122,8 @@ def _correct_spacing(
 
     for t in tokens:
         if last_position < t.start:
-            if (t.pos.startswith("E") or t.pos.startswith("J") or t.pos.startswith("XS")
-                or t.pos == "VX" and t.text in "하지"
+            if (t.pos.startswith("J") or t.pos.startswith("E") or t.pos.startswith("XS")
+                or t.text in "하지" and t.pos == "VX"
             ):
                 s = any_ws.sub("", text[last_position:t.start])
             else:
@@ -132,7 +132,7 @@ def _correct_spacing(
                 chunks.append(s)
             last_position = t.start
 
-        if prev_token and space_insertable.match(prev_token.pos + " " + t.pos):
+        if prev_token and space_insertable.match(t.pos + " " + prev_token.pos):
             if t.pos == "VX" and t.text in "하지":
                 pass
             elif len(chunks) != 0 and not chunks[-1][-1].isspace():
