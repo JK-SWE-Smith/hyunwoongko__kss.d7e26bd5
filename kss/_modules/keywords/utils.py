@@ -445,7 +445,6 @@ class KRWordRank:
         return [(self.vocabulary[token[0]], self.vocabulary[token[1]]) for token in token_list]
 
     def _intra_link(self, token):
-        links = []
         len_token = len(token)
         for e in range(1, min(len_token, 10)):
             if (len_token - e) > self.max_length:
