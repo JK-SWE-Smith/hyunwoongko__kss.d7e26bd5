@@ -63,14 +63,14 @@ def is_unsafe(
 
 def _is_unsafe(text: str, return_matches: bool = False):
     if return_matches:
+        return _is_unsafe_regex(text, return_matches=False) or _is_unsafe_dict(text, return_matches=False)
+    else:
         matches = _is_unsafe_regex(text, return_matches=True) + _is_unsafe_dict(text, return_matches=True)
         deduplicated_matches = []
         for match in matches:
             if match not in deduplicated_matches:
                 deduplicated_matches.append(match)
         return deduplicated_matches
-    else:
-        return _is_unsafe_regex(text, return_matches=False) or _is_unsafe_dict(text, return_matches=False)
 
 
 def _is_unsafe_regex(text: str, return_matches: bool = False):
