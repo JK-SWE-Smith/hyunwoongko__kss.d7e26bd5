@@ -168,8 +168,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
 
                 def transition():
                     c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
-                    last_is_vowel = is_vowel(HANGUL[last])
-                    curr_is_vowel = is_vowel(HANGUL[curr])
                     if not curr_is_vowel:
                         if last_is_vowel:
                             return 0 if index_of("ㄸㅃㅉ", HANGUL[curr]) == -1 else 1
