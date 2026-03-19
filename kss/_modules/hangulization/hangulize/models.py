@@ -330,9 +330,7 @@ class Rewrite(object):
     def __call__(self, string, phonemes=None, lang=None, logger=None):
         # allocate needed offsets
         if not phonemes and isinstance(phonemes, list):
-            phonemes += [None] * len(string)
-
-        regex = self.compile_pattern(lang)
+            pass
 
         # replacement function
         if phonemes:
@@ -340,20 +338,16 @@ class Rewrite(object):
         def repl(match):
             val = self.val(match, self) if callable(self.val) else self.val
             repls.append(val)
-            start, end = match.span()
 
             if val:
-                is_tuple = isinstance(val, tuple)
                 if not is_tuple:
                     if lang:
                         # variable replacement
                         cls = type(self)
                         srcvars = cls.find_actual_variables(self.pattern)
                         dstvars = cls.find_actual_variables(self.val)
-                        srcvars, dstvars = list(srcvars), list(dstvars)
                         if len(srcvars) == len(dstvars) == 1:
                             src = getattr(lang, srcvars[0].group('name'))
-                            dst = getattr(lang, dstvars[0].group('name'))
                             if len(src) != len(dst):
                                 msg = 'the destination variable should ' \
                                       'have the same length with the ' \
@@ -361,7 +355,6 @@ class Rewrite(object):
                                 raise ValueError(msg)
                             dictionary = dict(zip(src, dst))
                             let = dictionary[match.group(0)]
-                            val = self.VARIABLE_PATTERN.sub(let, val)
                         # group reference
                         val = re.sub(r'\\(\d+)',
                                      lambda m: match.group(int(m.group(1))),
@@ -384,9 +377,6 @@ class Rewrite(object):
             prev = string
         repls = []
 
-        # replace the string
-        string = regex.sub(repl, string)
-
         # remove kept deletions
         if phonemes and deletions:
             _phonemes = deque()
@@ -400,7 +390,6 @@ class Rewrite(object):
         if logger:
             # report changes
             if prev != string:
-                val = repls.pop()
                 args = (string, self.pattern)
                 if not val:
                     msg = ".. '%s'\tremove %s" % args
