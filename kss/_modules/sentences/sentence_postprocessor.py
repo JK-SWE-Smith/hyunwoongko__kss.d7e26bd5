@@ -470,8 +470,6 @@ class SentencePostprocessor(SentenceProcessor):
         final_output_sentences = []
         for output_sentence in output_sentences:
             output_sentence = "".join([syllable.text for syllable in output_sentence])
-            if strip is True:
-                output_sentence = output_sentence.strip(spaces)
             if len(output_sentence) != 0:
                 final_output_sentences.append(output_sentence)
 
