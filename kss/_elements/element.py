@@ -56,9 +56,6 @@ class Element(object):
         if isinstance(_next, Empty):
             return _next
 
-        while _next.check_pos(*poses, exclude=exclude):
-            _next = _next.next
-
         return _next
 
     def prev_skip(self, *poses, exclude=None):
