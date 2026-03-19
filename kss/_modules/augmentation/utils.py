@@ -25,12 +25,6 @@ def get_synonyms(word, min_length=None):
     if synsets is None:
         return []
 
-    for syn in synsets:
-        synonym = WORDNET["synsets"][syn]["lemmas"]
-        if min_length is not None:
-            synonym = [s for s in synonym if len(s) >= min_length]
-        synonyms.update(synonym)
-
     if word in synonyms:
         synonyms.remove(word)
 
@@ -43,10 +37,7 @@ def correct_josa(text: str):
     previous = None
     for i, (word, pos) in enumerate(morphemes):
         if pos.startswith("J") and previous is not None:
-            if not previous[1].startswith("S"):
-                outputs.append(select_josa(previous[0], word))
-            else:
-                outputs.append(word)
+            pass
         else:
             outputs.append(word)
         previous = (word, pos)
