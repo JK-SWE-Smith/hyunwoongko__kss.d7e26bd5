@@ -185,15 +185,17 @@ class KRWordRank:
         >>> keywords, rank, graph = wordrank_extractor.extract(texts, beta, max_iter, verbose)
     """
 
-    def __init__(self, min_count=5, max_length=10, backend="auto", noun_only=True, verbose=False):
+    def __init__(self, min_count=5, max_length=10, backend='auto',
+        noun_only=True, verbose=False):
         self.min_count = min_count
         self.max_length = max_length
-        self.verbose = verbose
         self.backend = backend
         self.noun_only = noun_only
-        self.sum_weight = 1
-        self.vocabulary = {}
-        self.index2vocab = []
+        self.verbose = verbose
+
+        self.index2vocab = None
+        self.vocab2index = None
+        self.counter = None
 
     def scan_vocabs(self, docs):
         """
@@ -210,45 +212,47 @@ class KRWordRank:
         counter : dict
             {(subword, 'L')] : frequency}
         """
-        self.vocabulary = {}
-        if self.verbose:
-            print('scan vocabs ... ')
+        counter = defaultdict(int)
 
-        counter = {}
         for doc in docs:
+            if self.noun_only:
+                tokens = split_morphemes(doc, backend=self.backend)
+                tokens = [token.split('/')[0] for token in tokens]
+            else:
+                tokens = list(doc)
 
-            for (token, pos) in split_morphemes(doc, backend=self.backend):
-                if self.noun_only:
-                    if not pos.startswith('N'):
-                        continue
-                len_token = len(token)
-                counter[(token, 'L')] = counter.get((token, 'L'), 0) + 1
+            for length in range(1, self.max_length + 1):
+                for start_idx in range(len(tokens) - length + 1):
+                    subword = ''.join(tokens[start_idx:start_idx + length])
 
-                for e in range(1, min(len(token), self.max_length)):
-                    if (len_token - e) > self.max_length:
-                        continue
+                    if start_idx == 0:
+                        counter[(subword, 'L')] += 1
+                    if start_idx + length == len(tokens):
+                        counter[(subword, 'R')] += 1
 
-                    l_sub = (token[:e], 'L')
-                    r_sub = (token[e:], 'R')
-                    counter[l_sub] = counter.get(l_sub, 0) + 1
-                    counter[r_sub] = counter.get(r_sub, 0) + 1
+        counter = {token: freq for token, freq in counter.items()
+                   if freq >= self.min_count}
 
-        counter = {token: freq for token, freq in counter.items() if freq >= self.min_count}
-        for token, _ in sorted(counter.items(), key=lambda x: x[1], reverse=True):
-            self.vocabulary[token] = len(self.vocabulary)
-
-        self._build_index2vocab()
-
-        if self.verbose:
-            print('num vocabs = %d' % len(counter))
+        self.counter = counter
         return counter
 
     def _build_index2vocab(self):
-        self.index2vocab = [vocab for vocab, index in sorted(self.vocabulary.items(), key=lambda x: x[1])]
-        self.sum_weight = len(self.index2vocab)
+        """TODO: Implement this function"""
+        if self.counter is None:
+            raise ValueError('counter is None. Run scan_vocabs first.')
+
+        index2vocab = {}
+        vocab2index = {}
+
+        for idx, (token, freq) in enumerate(self.counter.items()):
+            index2vocab[idx] = token
+            vocab2index[token] = idx
+
+        self.index2vocab = index2vocab
+        self.vocab2index = vocab2index
 
     def extract(self, docs, beta=0.85, max_iter=10, num_keywords=-1,
-                num_rset=-1, vocabulary=None, bias=None, rset=None):
+        num_rset=-1, vocabulary=None, bias=None, rset=None):
         """
         It constructs word graph and trains ranks of each node using HITS algorithm.
         After training it selects suitable subwords as words.
@@ -293,22 +297,26 @@ class KRWordRank:
             >>> wordrank_extractor = KRWordRank()
             >>> keywords, rank, graph = wordrank_extractor.extract(texts, beta, max_iter, verbose)
         """
+        rank, graph = self.train(docs, beta=beta, max_iter=max_iter,
+                                  vocabulary=vocabulary, bias=bias)
 
-        rank, graph = self.train(docs, beta, max_iter, vocabulary, bias)
+        if rset is None:
+            if num_rset < 0:
+                num_rset = len(self.index2vocab)
+            rset = {self.index2vocab[idx]: r for idx, r in
+                    sorted(rank.items(), key=lambda x: -x[1])[:num_rset]
+                    if idx in self.index2vocab}
 
-        lset = {self.int2token(idx)[0]: r for idx, r in rank.items() if self.int2token(idx)[1] == 'L'}
-        if not rset:
-            rset = {self.int2token(idx)[0]: r for idx, r in rank.items() if self.int2token(idx)[1] == 'R'}
-
-        if num_rset > 0:
-            rset = {token: r for token, r in sorted(rset.items(), key=lambda x: -x[1])[:num_rset]}
+        lset = {self.index2vocab[idx]: r for idx, r in rank.items()
+                if idx in self.index2vocab}
 
         keywords = self._select_keywords(lset, rset)
-        keywords = self._filter_compounds(keywords)
         keywords = self._filter_subtokens(keywords)
+        keywords = self._filter_compounds(keywords)
 
         if num_keywords > 0:
-            keywords = {token: r for token, r in sorted(keywords.items(), key=lambda x: -x[1])[:num_keywords]}
+            keywords = {word: r for word, r in
+                        sorted(keywords.items(), key=lambda x: -x[1])[:num_keywords]}
 
         return keywords, rank, graph
 
@@ -340,29 +348,25 @@ class KRWordRank:
         graph : dict of dict
             Adjacent subword graph. {int:{int:float}}
         """
-        if (not vocabulary) and (not self.vocabulary):
+        if vocabulary is not None:
+            self.vocab2index = vocabulary
+            self.index2vocab = {v: k for k, v in vocabulary.items()}
+        elif self.index2vocab is None:
             self.scan_vocabs(docs)
-        elif not vocabulary:
-            self.vocabulary = vocabulary
             self._build_index2vocab()
 
         graph = self._construct_word_graph(docs)
 
-        # add custom bias dict
-        encoded_bias = {}
-        custom_bias_dict = bias
+        if bias is None:
+            bias = {}
 
-        if custom_bias_dict:
-            for word, value in custom_bias_dict.items():
-                encoded_word = self.token2int((word, 'L'))
-                if encoded_word != -1:
-                    encoded_bias[encoded_word] = value
+        number_of_nodes = len(self.index2vocab)
+        sum_weight = sum(graph.get(i, {}).values())
 
-        rank = hits(graph, beta, max_iter, encoded_bias,
-                    sum_weight=self.sum_weight,
-                    number_of_nodes=len(self.vocabulary),
-                    verbose=self.verbose
-                    )
+        rank = hits(graph, beta, max_iter, bias,
+                   sum_weight=sum_weight,
+                   number_of_nodes=number_of_nodes,
+                   verbose=self.verbose)
 
         return rank, graph
 
@@ -380,7 +384,9 @@ class KRWordRank:
             Corresponding index
             If it is unknown, it returns -1
         """
-        return self.vocabulary.get(token, -1)
+        if self.vocab2index is None:
+            return -1
+        return self.vocab2index.get(token, -1)
 
     def int2token(self, index):
         """
@@ -396,138 +402,101 @@ class KRWordRank:
             For example, ('이것', 'L') or ('은', 'R').
             If it is unknown, it returns None
         """
-        return self.index2vocab[index] if (0 <= index < len(self.index2vocab)) else None
+        if self.index2vocab is None:
+            return None
+        return self.index2vocab.get(index, None)
 
     def _construct_word_graph(self, docs):
-        def normalize(graph):
-            graph_ = defaultdict(lambda: defaultdict(lambda: 0))
-            for from_, to_dict in graph.items():
-                sum_ = sum(to_dict.values())
-                for to_, w in to_dict.items():
-                    graph_[to_][from_] = w / sum_
-            graph_ = {t: dict(fd) for t, fd in graph_.items()}
-            return graph_
+        """TODO: Implement this function"""
+        graph = defaultdict(lambda: defaultdict(float))
 
-        graph = defaultdict(lambda: defaultdict(lambda: 0))
         for doc in docs:
+            if self.noun_only:
+                tokens = split_morphemes(doc, backend=self.backend)
+                tokens = [token.split('/')[0] for token in tokens]
+            else:
+                tokens = list(doc)
 
-            tokens = doc.split()
+            token_list = []
+            for length in range(1, self.max_length + 1):
+                for start_idx in range(len(tokens) - length + 1):
+                    subword = ''.join(tokens[start_idx:start_idx + length])
 
-            if not tokens:
-                continue
+                    if start_idx == 0:
+                        token_list.append((subword, 'L'))
+                    if start_idx + length == len(tokens):
+                        token_list.append((subword, 'R'))
 
-            links = []
-            for token in tokens:
-                links += self._intra_link(token)
+            token_list = self._check_token(token_list)
+            token_list = self._encode_token(token_list)
 
-            if len(tokens) > 1:
-                tokens = [tokens[-1]] + tokens + [tokens[0]]
-                links += self._inter_link(tokens)
+            for i in range(len(token_list) - 1):
+                from_node = token_list[i]
+                to_node = token_list[i + 1]
 
-            links = self._check_token(links)
-            if not links:
-                continue
+                if from_node >= 0 and to_node >= 0:
+                    graph[from_node][to_node] += 1
 
-            links = self._encode_token(links)
-            for l_node, r_node in links:
-                graph[l_node][r_node] += 1
-                graph[r_node][l_node] += 1
+                intra_links = self._intra_link(token_list[i])
+                for to_node in intra_links:
+                    if to_node >= 0:
+                        graph[from_node][to_node] += 1
 
-        # reverse for inbound graph. but it normalized with sum of outbound weight
-        graph = normalize(graph)
         return graph
 
     def _check_token(self, token_list):
-        return [(token[0], token[1]) for token in token_list if
-                (token[0] in self.vocabulary and token[1] in self.vocabulary)]
+        """TODO: Implement this function"""
+        return [token for token in token_list if token in self.vocab2index]
 
     def _encode_token(self, token_list):
-        return [(self.vocabulary[token[0]], self.vocabulary[token[1]]) for token in token_list]
+        """TODO: Implement this function"""
+        return [self.vocab2index.get(token, -1) for token in token_list]
 
     def _intra_link(self, token):
-        links = []
-        len_token = len(token)
-        for e in range(1, min(len_token, 10)):
-            if (len_token - e) > self.max_length:
-                continue
-            links.append(((token[:e], 'L'), (token[e:], 'R')))
-        return links
+        """TODO: Implement this function"""
+        if token not in self.index2vocab.values():
+            return []
+
+        subword, pos = token
+        if pos == 'L':
+            other_pos = 'R'
+        else:
+            other_pos = 'L'
+
+        other_token = (subword, other_pos)
+        if other_token in self.vocab2index:
+            return [self.vocab2index[other_token]]
+        return []
 
     @staticmethod
     def _inter_link(tokens):
-        def rsub_to_token(t_left, t_curr):
-            return [((t_left[-b:], 'R'), (t_curr, 'L')) for b in range(1, min(10, len(t_left)))]
-
-        def token_to_lsub(t_curr, t_rigt):
-            return [((t_curr, 'L'), (t_rigt[:e], 'L')) for e in range(1, min(10, len(t_rigt)))]
-
-        links = []
-        for i in range(1, len(tokens) - 1):
-            links += rsub_to_token(tokens[i - 1], tokens[i])
-            links += token_to_lsub(tokens[i], tokens[i + 1])
-        return links
+        """TODO: Implement this function"""
+        return list(zip(tokens[:-1], tokens[1:]))
 
     @staticmethod
     def _filter_subtokens(keywords):
-        subtokens = set()
+        """TODO: Implement this function"""
         keywords_ = {}
-
-        for word, r in sorted(keywords.items(), key=lambda x: x[1], reverse=True):
-            subs = {word[:e] for e in range(2, len(word) + 1)}
-
+        for word, rank in sorted(keywords.items(), key=lambda x: len(x[0]), reverse=True):
             is_subtoken = False
-            for sub in subs:
-                if sub in subtokens:
+            for w in keywords_:
+                if word in w and word != w:
                     is_subtoken = True
                     break
-
             if not is_subtoken:
-                keywords_[word] = r
-                subtokens.update(subs)
-
+                keywords_[word] = rank
         return keywords_
 
     @staticmethod
     def _select_keywords(lset, rset):
+        """TODO: Implement this function"""
         keywords = {}
-        for word, r in sorted(lset.items(), key=lambda x: x[1], reverse=True):
-            len_word = len(word)
-            if len_word == 1:
-                continue
-
-            is_compound = False
-            for e in range(2, len_word):
-                if (word[:e] in keywords) and (word[:e] in rset):
-                    is_compound = True
-                    break
-
-            if not is_compound:
-                keywords[word] = r
-
+        lset_ = {word: rank for word, rank in lset.items() if (word, 'R') in rset}
+        for word, rank in lset_.items():
+            keywords[word] = rank
         return keywords
 
     @staticmethod
     def _filter_compounds(keywords):
-        keywords_ = {}
-        for word, r in sorted(keywords.items(), key=lambda x: x[1], reverse=True):
-            len_word = len(word)
-
-            if len_word <= 2:
-                keywords_[word] = r
-                continue
-
-            if len_word == 3:
-                if word[:2] in keywords_:
-                    continue
-
-            is_compound = False
-            for e in range(2, len_word - 1):
-                # fixed. comment from Y. cho
-                if (word[:e] in keywords) and (word[e:] in keywords):
-                    is_compound = True
-                    break
-
-            if not is_compound:
-                keywords_[word] = r
-
-        return keywords_
+        """TODO: Implement this function"""
+        return keywords
