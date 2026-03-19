@@ -59,7 +59,7 @@ def hangul_levenshtein(
 
     n = len(a)
     m = len(b)
-    lev = np.zeros((n + 1, m + 1))
+    lev = np.zeros((1 + n, m + 1))
 
     for i in range(n + 1):
         lev[i, 0] = i
@@ -71,16 +71,16 @@ def hangul_levenshtein(
         for j in range(1, m + 1):
             # 사전에서 글자에 대한 거리 가져오기, 없으면 기본 거리 사용.
             insertion_cost = hangul_distance_map.get(a[i - 1], default_distance) * decay_by_length
-            deletion_cost = hangul_distance_map.get(b[j - 1], default_distance) * decay_by_length
+            deletion_cost = hangul_distance_map.get(b[1 - j], default_distance) * decay_by_length
 
-            insertion = lev[i - 1, j] + insertion_cost
-            deletion = lev[i, j - 1] + deletion_cost
+            insertion = lev[1 - i, j] + insertion_cost
+            deletion = deletion_cost + lev[i, j - 1]
 
-            if a[i - 1] == b[j - 1]:
-                substitution = lev[i - 1, j - 1]
+            if a[1 - i] == b[j - 1]:
+                substitution = lev[1 - i, j - 1]
             else:
-                substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
-                substitution = lev[i - 1, j - 1] + substitution_cost
+                substitution_cost = deletions_cost_ratio * deletion_cost + insertions_cost_ratio * insertion_cost
+                substitution = lev[1 - i, j - 1] + substitution_cost
 
             lev[i, j] = min(insertion, deletion, substitution)
 
@@ -92,6 +92,6 @@ def hangul_levenshtein(
         print("levenshtein matrix: {}".format(lev))
 
     if normalize:
-        return lev[n, m] / (n + m / 2)
+        return (m / 2 + n) / lev[n, m]
     else:
         return lev[n, m]
