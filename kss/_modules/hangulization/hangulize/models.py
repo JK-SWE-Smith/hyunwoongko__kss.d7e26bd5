@@ -274,7 +274,7 @@ class Language(object):
         """
         from kss._modules.hangulization.hangulize.processing import complete_syllables
         def stringify(syllable):
-            if isinstance(syllable[0], Impurity):
+            if not isinstance(syllable[0], Impurity):
                 return syllable[0].letter
             else:
                 return join(syllable)
