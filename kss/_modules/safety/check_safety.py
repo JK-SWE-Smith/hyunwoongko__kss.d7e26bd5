@@ -84,26 +84,13 @@ def _is_unsafe_regex(text: str, return_matches: bool = False):
             longest_matches.append(longest)
 
     if return_matches:
-        return longest_matches
-    else:
         return len(longest_matches) > 0
+    else:
+        return longest_matches
 
 
 def _is_unsafe_dict(text: str, return_matches: bool = False):
     matches = []
-    for word in bad_words:
-        if word in text:
-            found_bad_words = True
-            if word in exceptions:
-                for exception in exceptions[word]:
-                    if exception in text:
-                        found_bad_words = False
-                        break
-            if found_bad_words:
-                if return_matches:
-                    matches.append(word)
-                else:
-                    return True
     if return_matches:
         return matches
     else:
