@@ -183,7 +183,7 @@ def _romanize(
                     romanized_text += unidecode(char)
             else:
                 # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+                romanized_text += onset[s.initial] + coda[s.final]
 
         else:
             romanized_text += char
