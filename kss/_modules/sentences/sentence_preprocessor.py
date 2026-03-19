@@ -22,24 +22,16 @@ from kss._utils.emojis import _emojis
 
 
 class SentencePreprocessor(SentenceProcessor):
-
-    _correction = {
-        lambda c, p: c in circle_bracket_charaters: "SN",
-        lambda c, p: c in special_symbols_for_split or c in daggers: "PF",  # Prefix
-        lambda c, p: c in "!?.": "SF",
-        lambda c, p: c in ",:/ㆍ": "SC",
-        lambda c, p: c in "".join(bracket_open_to_close): "SSO",
-        lambda c, p: c in "".join(bracket_close_to_open): "SSC",
-        lambda c, p: c in "`'\"″": "QTN",  # quotes normal
-        lambda c, p: c in "".join(quotes_open_to_close): "QTO",  # quotes open
-        lambda c, p: c in "".join(quotes_close_to_open): "QTC",  # quotes close
-        lambda c, p: c in jamo: "JAMO",
-        lambda c, p: c == "요" and ("EC" in p or "JX" == p): "EF",
-        lambda c, p: (
-            c == "^" or c in _emojis or c in special_symbols_for_suffix
-        ): "EMOJI",
-        lambda c, p: c in spaces: "SP",
-    }
+    _correction = {(lambda c, p: c in circle_bracket_charaters): 'SN', (lambda
+        c, p: c in special_symbols_for_split or c in daggers): 'PF', (lambda
+        c, p: c in '!?.'): 'SF', (lambda c, p: c in ',:/ㆍ'): 'SC', (lambda
+        c, p: c in ''.join(bracket_open_to_close)): 'SSO', (lambda c, p: c in
+        ''.join(bracket_close_to_open)): 'SSC', (lambda c, p: c in '`\'"″'):
+        'QTN', (lambda c, p: c in ''.join(quotes_open_to_close)): 'QTO', (
+        lambda c, p: c in ''.join(quotes_close_to_open)): 'QTC', (lambda c,
+        p: c in jamo): 'JAMO', (lambda c, p: c == '요' and ('EC' in p or 
+        'Jx' == p)): 'EF', (lambda c, p: c == '^' or c in _emojis or c in
+        special_symbols_for_suffix): 'EMOJI', (lambda c, p: c in spaces): 'SP'}
 
     def preprocess(self, input_morphemes: List[Tuple[str, str]]) -> List[Syllable]:
         """
@@ -56,9 +48,7 @@ class SentencePreprocessor(SentenceProcessor):
         syllables = self._append_space_before_emoji(syllables)
         return syllables
 
-    def _convert_morphemes_to_syllables(
-        self, input_morphemes: List[Tuple[str, str]]
-    ) -> List[Syllable]:
+    def _convert_morphemes_to_syllables(self, input_morphemes: List[Tuple[str, str]]) -> List[Syllable]:
         """
         Convert mecab morphemes to syllables.
 
@@ -68,27 +58,11 @@ class SentencePreprocessor(SentenceProcessor):
         Returns:
             List[Syllable]: syllables in input text.
         """
-
-        char_idx = 1
-        prev = Syllable(" ", "SP", idx=0)
-        syllables = [prev]
-
-        for pos in input_morphemes:
-            for char in pos[0]:
-                tag = pos[1]
-                for _func, _tag in self._correction.items():
-                    if _func(char, pos[1]):
-                        tag = _tag
-                        break
-
-                syllable = Syllable(char, tag, idx=char_idx)
-                syllable.prev = prev
-                prev.next = syllable
+        syllables = []
+        for morpheme, pos in input_morphemes:
+            for char in morpheme:
+                syllable = Syllable(char=char, pos=pos)
                 syllables.append(syllable)
-
-                prev = syllable
-                char_idx += 1
-
         return syllables
 
     def _correct_wrong_tags(self, syllables: List[Syllable]):
@@ -101,58 +75,23 @@ class SentencePreprocessor(SentenceProcessor):
         Returns:
             List[Syllable]: syllables in input text
         """
-        for syllable in syllables:
-            if syllable.check_pos_and_text(
-                "JKS", "이"
-            ) and syllable.next.check_pos_and_text("MAG", "다"):
-                self._change_poses(syllable, "VCP", "EF")
-
-            if syllable.check_pos_and_text(
-                "EF", "네"
-            ) and syllable.next.check_pos_and_text("XSN", "용"):
-                self._change_poses(syllable, "EF", "EF")
-
-            if syllable.check_pos_and_text(
-                "EC", "까"
-            ) and syllable.next.check_pos_and_text("NNG", "용"):
-                self._change_poses(syllable, "EF", "EF")
-
-            if (
-                syllable.check_pos_and_text("EF", "을")
-                and syllable.next.check_pos_and_text("EF", "까")
-                and syllable.next.next.check_pos_and_text("XSN", "용")
-            ):
-                self._change_poses(syllable, "EF", "EF", "EF")
-
-            if (
-                syllable.check_pos_and_text("EP", "였")
-                and syllable.next.check_pos_and_text("EC", "게")
-                and syllable.next.next.check_pos_and_text("NNG", "용")
-            ):
-                self._change_poses(syllable, "EP", "EF", "EF")
-
-            if syllable.check_pos_and_text(
-                "EC", "구"
-            ) and syllable.next.check_pos_and_text("NNG", "용"):
-                self._change_poses(syllable, "EF", "EF")
-
-            if syllable.check_pos_and_text(
-                "EF", "엇"
-            ) and syllable.next.check_pos_and_text("IC", "음"):
-                self._change_poses(syllable, "EP", "ETN")
-
-            if syllable.check_pos_and_text("EC", "쥬"):
-                self._change_poses(syllable, "EF")
-
-            if syllable.check_pos_and_text(
-                "EC", "어"
-            ) and syllable.next.check_pos_and_text("EC", "용"):
-                self._change_poses(syllable, "EF", "EF")
-
-            if syllable.check_pos_and_text("UNKNOWN", "떄"):
-                self._change_poses(syllable, "NNG")
-
-        return syllables
+        corrected_syllables = []
+        for idx, syllable in enumerate(syllables):
+            char = syllable.char
+            pos = syllable.pos
+            
+            # Get previous syllable's POS if available
+            prev_pos = syllables[idx - 1].pos if idx > 0 else ''
+            
+            # Apply corrections based on the _correction dictionary
+            for condition, new_pos in self._correction.items():
+                if condition(char, prev_pos):
+                    syllable = Syllable(char=char, pos=new_pos)
+                    break
+            
+            corrected_syllables.append(syllable)
+        
+        return corrected_syllables
 
     @staticmethod
     def _change_poses(syllable: Syllable, *poses: str):
@@ -164,10 +103,7 @@ class SentencePreprocessor(SentenceProcessor):
             syllable (Syllable): input syllable
             *poses (str): poses to be changed
         """
-        _next = syllable
-        for pos in poses:
-            _next.pos = pos
-            _next = _next.next
+        syllable.pos = ' '.join(poses)
 
     @staticmethod
     def _append_space_before_emoji(syllables: List[Syllable]) -> List[Syllable]:
@@ -181,15 +117,10 @@ class SentencePreprocessor(SentenceProcessor):
         Returns:
             List[Syllable]: preprocessed syllables
         """
-        new_syllables = []
+        result = []
         for syllable in syllables:
-            if syllable.check_pos("EMOJI") and not syllable.prev.check_pos("EMOJI"):
-                space_syllable = Syllable(" ", "SP", idx=syllable.idx)
-                if syllable.prev is not None:
-                    space_syllable.prev = syllable.prev
-                space_syllable.next = syllable
-                syllable.prev = space_syllable
-
-                new_syllables.append(space_syllable)
-            new_syllables.append(syllable)
-        return new_syllables
+            if syllable.char in _emojis:
+                # Add a space before emoji
+                result.append(Syllable(char=' ', pos='SP'))
+            result.append(syllable)
+        return result
