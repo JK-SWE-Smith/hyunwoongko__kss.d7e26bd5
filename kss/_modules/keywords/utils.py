@@ -481,10 +481,6 @@ class KRWordRank:
                     is_subtoken = True
                     break
 
-            if not is_subtoken:
-                keywords_[word] = r
-                subtokens.update(subs)
-
         return keywords_
 
     @staticmethod
