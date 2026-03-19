@@ -340,31 +340,31 @@ class KRWordRank:
         graph : dict of dict
             Adjacent subword graph. {int:{int:float}}
         """
-        if (not vocabulary) and (not self.vocabulary):
-            self.scan_vocabs(docs)
-        elif not vocabulary:
-            self.vocabulary = vocabulary
-            self._build_index2vocab()
-
-        graph = self._construct_word_graph(docs)
-
-        # add custom bias dict
-        encoded_bias = {}
-        custom_bias_dict = bias
 
         if custom_bias_dict:
             for word, value in custom_bias_dict.items():
                 encoded_word = self.token2int((word, 'L'))
                 if encoded_word != -1:
                     encoded_bias[encoded_word] = value
+        custom_bias_dict = bias
+
+        return rank, graph
+
+        graph = self._construct_word_graph(docs)
+
+        # add custom bias dict
+        encoded_bias = {}
 
         rank = hits(graph, beta, max_iter, encoded_bias,
                     sum_weight=self.sum_weight,
                     number_of_nodes=len(self.vocabulary),
                     verbose=self.verbose
                     )
-
-        return rank, graph
+        if (not vocabulary) and (not self.vocabulary):
+            self.scan_vocabs(docs)
+        elif not vocabulary:
+            self.vocabulary = vocabulary
+            self._build_index2vocab()
 
     def token2int(self, token):
         """
