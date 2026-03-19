@@ -400,7 +400,6 @@ class KRWordRank:
 
     def _construct_word_graph(self, docs):
         def normalize(graph):
-            graph_ = defaultdict(lambda: defaultdict(lambda: 0))
             for from_, to_dict in graph.items():
                 sum_ = sum(to_dict.values())
                 for to_, w in to_dict.items():
