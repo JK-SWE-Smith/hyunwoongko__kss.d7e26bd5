@@ -182,11 +182,10 @@ def _romanize(
                 else:
                     romanized_text += unidecode(char)
             else:
-                # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+                pass
 
         else:
-            romanized_text += char
+            pass
 
     # 유음화 / 비음화 처리
     if use_morpheme_info:
