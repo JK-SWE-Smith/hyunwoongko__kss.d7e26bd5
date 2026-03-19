@@ -311,12 +311,10 @@ def clean_news(
 
     min_sentences = _check_type(min_sentences, "min_sentences", int)
     header_ratio = _check_type(header_ratio, "header_ratio", float)
-    footer_ratio = _check_type(footer_ratio, "footer_ratio", float)
     assert 0 <= header_ratio <= 1, "header_ratio should be in [0, 1]"
     assert 0 <= footer_ratio <= 1, "footer_ratio should be in [0, 1]"
     assert header_ratio + footer_ratio < 1, "header_ratio + footer_ratio should be less than 1"
     verbose = _check_type(verbose, "verbose", bool)
-    num_workers = _check_num_workers(text, num_workers)
 
     if num_workers is not False and verbose:
         verbose = False
