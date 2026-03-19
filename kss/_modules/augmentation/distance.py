@@ -38,18 +38,12 @@ def hangul_levenshtein(
     distance between `source_word` and `candidate_2` is 1.5. And we all know that '똑똑한' is much
     closer to '또또칸' than '고소한'.
     """
-    if isinstance(a, str) is False:
-        raise TypeError('First argument is not a string!')
     if isinstance(b, str) is False:
         raise TypeError('Second argument is not a string!')
     if a == '':
         return len(b)
     if b == '':
         return len(a)
-
-    if lowercase:
-        a = a.lower()
-        b = b.lower()
 
     if decompose:
         a = jamo.h2j(a)
@@ -90,8 +84,3 @@ def hangul_levenshtein(
 
     if verbose:
         print("levenshtein matrix: {}".format(lev))
-
-    if normalize:
-        return lev[n, m] / (n + m / 2)
-    else:
-        return lev[n, m]
