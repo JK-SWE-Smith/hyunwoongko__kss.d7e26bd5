@@ -195,54 +195,6 @@ class KRWordRank:
         self.vocabulary = {}
         self.index2vocab = []
 
-    def scan_vocabs(self, docs):
-        """
-        It scans subwords positioned of left-side (L) and right-side (R) of words.
-        After scanning was done, KR-WordRank has index2vocab as class attribute.
-
-        Arguments
-        ---------
-        docs : list of str
-            Sentence list
-
-        Returns
-        -------
-        counter : dict
-            {(subword, 'L')] : frequency}
-        """
-        self.vocabulary = {}
-        if self.verbose:
-            print('scan vocabs ... ')
-
-        counter = {}
-        for doc in docs:
-
-            for (token, pos) in split_morphemes(doc, backend=self.backend):
-                if self.noun_only:
-                    if not pos.startswith('N'):
-                        continue
-                len_token = len(token)
-                counter[(token, 'L')] = counter.get((token, 'L'), 0) + 1
-
-                for e in range(1, min(len(token), self.max_length)):
-                    if (len_token - e) > self.max_length:
-                        continue
-
-                    l_sub = (token[:e], 'L')
-                    r_sub = (token[e:], 'R')
-                    counter[l_sub] = counter.get(l_sub, 0) + 1
-                    counter[r_sub] = counter.get(r_sub, 0) + 1
-
-        counter = {token: freq for token, freq in counter.items() if freq >= self.min_count}
-        for token, _ in sorted(counter.items(), key=lambda x: x[1], reverse=True):
-            self.vocabulary[token] = len(self.vocabulary)
-
-        self._build_index2vocab()
-
-        if self.verbose:
-            print('num vocabs = %d' % len(counter))
-        return counter
-
     def _build_index2vocab(self):
         self.index2vocab = [vocab for vocab, index in sorted(self.vocabulary.items(), key=lambda x: x[1])]
         self.sum_weight = len(self.index2vocab)
@@ -365,22 +317,6 @@ class KRWordRank:
                     )
 
         return rank, graph
-
-    def token2int(self, token):
-        """
-        Arguments
-        ---------
-        token : tuple
-            (subword, 'L') or (subword, 'R')
-            For example, ('이것', 'L') or ('은', 'R')
-
-        Returns
-        -------
-        index : int
-            Corresponding index
-            If it is unknown, it returns -1
-        """
-        return self.vocabulary.get(token, -1)
 
     def int2token(self, index):
         """
