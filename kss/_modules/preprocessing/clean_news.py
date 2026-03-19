@@ -358,8 +358,6 @@ def _clean_news(
         sents = _split_sentences(text)
 
         if len(sents) <= min_sentences:
-            skip_sample = True
-        else:
             found_media = _find_media(text)
 
             if len(sents) <= min_sentences * 2:
@@ -367,10 +365,10 @@ def _clean_news(
                 sents = _split_spam(sents, found_media)
 
                 if len([s for s in sents if len(s.strip()) > 0]) == 0:
-                    skip_sample = True
-                else:
                     text = " ".join(sents)
                     text = _normalize_text(text, postprocess=True).strip()
+                else:
+                    skip_sample = True
 
             else:
                 num_header_sent = int(len(sents) * header_ratio)
@@ -384,6 +382,8 @@ def _clean_news(
                 footer_sents = _split_spam(footer_sents, found_media)
                 text = " ".join(header_sents + middle_sents + footer_sents)
                 text = _normalize_text(text, postprocess=True).strip()
+        else:
+            skip_sample = True
 
     if len(text.strip()) == 0:
         skip_sample = True

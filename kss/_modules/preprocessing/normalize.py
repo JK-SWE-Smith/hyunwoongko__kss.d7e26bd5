@@ -111,8 +111,6 @@ def _normalize(
             raise TypeError("normalization_type should be a string")
 
         normalization_type = normalization_type.upper()
-        if normalization_type not in ['NFC', 'NFKC', 'NFD', 'NFKD']:
-            raise ValueError("normalization_type should be one of 'NFC', 'NFKC', 'NFD', 'NFKD'")
 
         text = unicodedata.normalize(normalization_type, text)
 
@@ -132,9 +130,6 @@ def _normalize(
     if not allow_hangul_jamo:
         # NFC and NFKC convert Hangul jamo to Hangul compatibility jamo automatically.
         text = _j2h(text) if normalization_type is None or "C" not in normalization_type else text
-
-    if not allow_invisible_chars:
-        text = _remove_invisible_chars(text)
 
     if 0 < reduce_emoticon_repeats_over < sys.maxsize:
         text = _reduce_emoticon_repeats(text, reduce_emoticon_repeats_over)
