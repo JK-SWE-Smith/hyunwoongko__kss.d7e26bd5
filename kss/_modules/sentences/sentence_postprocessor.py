@@ -10,45 +10,6 @@ from kss._utils.const import quotes_or_brackets_close_to_open, spaces, daggers
 
 
 class SentencePostprocessor(SentenceProcessor):
-    def postprocess(
-        self,
-        output_sentences: List[List[Syllable]],
-        strip: bool,
-    ) -> List[str]:
-        """
-        Postprocess output sentences by splitting rules
-
-        Args:
-            output_sentences (List[List[Syllable]]): output sentences by splitting rules in syllable object
-            strip (bool): strip all sentences or not
-
-        Returns:
-            List[str]: postprocessed output setences in string
-        """
-        output_sentences = self._remove_first_space(output_sentences)
-        output_sentences = self._remove_space_before_emoji(output_sentences)
-        output_sentences = self._merge_broken_sub_sentence_in_quotes_or_brackets(
-            output_sentences
-        )
-        output_sentences = self._move_first_footnote_in_sentence_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_first_daggers_in_sentence_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_non_structural_sub_sent_in_brackets_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_unexpected_split_sentences_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_symbol_sentences_only_to_previous(
-            output_sentences
-        )
-        output_sentences = self._convert_syllables_to_sentences_with_cleaning(
-            output_sentences, strip
-        )
-        return output_sentences
 
     def _merge_broken_sub_sentence_in_quotes_or_brackets(
         self, output_sentences: List[List[Syllable]]
@@ -240,92 +201,6 @@ class SentencePostprocessor(SentenceProcessor):
                 output_sentences[sentence_idx] = []
         return self._remove_empty_sentence(output_sentences)
 
-    def _move_first_footnote_in_sentence_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
-        """
-        Move first footnote in sentence to previous.
-
-        Args:
-            output_sentences (List[List[Syllable]]): list of syllables
-
-        Returns:
-            List[List[Syllable]]: corrected list of syllables.
-
-        Notes:
-            각주 처리:
-                최초로 발견되는 대괄호('[') 안에 있는 것이 각주이면 이를 이전 문장으로 옮긴다.
-
-            예시:
-                입력: ["그것은 사실이였다.", "[13] 하지만 그에 따라"]
-                출력: ["그것은 사실이였다.[13]", "하지만 그에 따라"]
-
-                출력: ["그것은 사실이였다.", "[편집]하지만 그에 따라"]
-                출력: ["그것은 사실이였다.[편집]", "하지만 그에 따라"]
-
-                출력: ["그것은 사실이였다.", "[편집]을 하고 싶지만 그에 따라"]
-                출력: ["그것은 사실이였다.", "[편집]을 하고 싶지만 그에 따라"] <--- 유지
-
-                출력: ["그것은 사실이였다.", "[더 보기] 마침 좋은 생각이 떠올랐다."]
-                출력: ["그것은 사실이였다.[더 보기]", "마침 좋은 생각이 떠올랐다."]
-
-                출력: ["그것은 사실이였다.", "[더 보기] 버튼을 눌러보세요."]
-                출력: ["그것은 사실이였다.", "[더 보기] 버튼을 눌러보세요."] <--- 유지
-
-                출력: ["그것은 사실이였다.", "[사각형]은"]
-                출력: ["그것은 사실이였다.", "[사각형]은"] <--- 유지
-        """
-
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if sentence_idx != 0 and len(output_sentence) != 0:
-                if output_sentence[0].next_skip_from_current("SP").text == "[":
-                    close_idx = None
-                    move = False
-                    for syllable_idx, output_syllable in enumerate(output_sentence):
-                        if output_sentences[sentence_idx - 1][
-                            -1
-                        ].text not in "\r\n\v\f" and (
-                            output_syllable.text in "[0123456789*, ]"
-                            or self._check_text_from_character(output_syllable, "편집]")
-                            or self._check_text_from_character(output_syllable, "더 보기]")
-                            or self._check_text_from_character(output_syllable, "더보기]")
-                            or self._check_text_from_character(output_syllable, "스포일러]")
-                            or self._check_text_from_character(output_syllable, "참고 ")
-                        ):
-                            move = True
-                        else:
-                            break
-
-                        if output_syllable.text == "]":
-                            close_idx = syllable_idx
-
-                    if close_idx is not None:
-                        if move is True:
-                            if close_idx + 1 < len(output_sentence):
-                                next_syllable = output_sentence[
-                                    close_idx + 1
-                                ].next_skip_from_current("SP")
-
-                                move = (not next_syllable.pos.startswith("J")) and (
-                                    not next_syllable.check_texts("버튼")
-                                )
-
-                        if move is True:
-                            insert_idx = sentence_idx - 1
-                            while (
-                                insert_idx > 0
-                                and len(output_sentences[insert_idx]) == 0
-                            ):
-                                insert_idx -= 1
-                            output_sentences[insert_idx] += output_sentence[
-                                : close_idx + 1
-                            ]
-                            output_sentences[sentence_idx] = output_sentence[
-                                close_idx + 1 :
-                            ]
-
-        return self._remove_empty_sentence(output_sentences)
-
     def _move_non_structural_sub_sent_in_brackets_to_previous(
         self, output_sentences: List[List[Syllable]]
     ) -> List[List[Syllable]]:
@@ -470,8 +345,6 @@ class SentencePostprocessor(SentenceProcessor):
         final_output_sentences = []
         for output_sentence in output_sentences:
             output_sentence = "".join([syllable.text for syllable in output_sentence])
-            if strip is True:
-                output_sentence = output_sentence.strip(spaces)
             if len(output_sentence) != 0:
                 final_output_sentences.append(output_sentence)
 
