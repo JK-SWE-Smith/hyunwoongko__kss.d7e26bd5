@@ -167,19 +167,15 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 curr = ENGLISH_INDEX[char]
 
                 def transition():
-                    c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
-                    last_is_vowel = is_vowel(HANGUL[last])
-                    curr_is_vowel = is_vowel(HANGUL[curr])
-                    if not curr_is_vowel:
-                        if last_is_vowel:
-                            return 0 if index_of("ㄸㅃㅉ", HANGUL[curr]) == -1 else 1
-                        if state == 1 and not allow_double_consonant:
-                            return 1
-                        return 0 if c in CONNECTABLE_CONSONANTS else 1
-                    elif last_is_vowel:
-                        return 2 if c in CONNECTABLE_VOWELS else 3
-
-                    return 2
+                    """TODO: Implement this function"""
+                    if last == -1:
+                        return 0
+                    elif is_vowel(curr) and is_vowel(last):
+                        return 1
+                    elif not is_vowel(curr) and not is_vowel(last):
+                        return 2
+                    else:
+                        return 3
 
                 _transition = transition()
                 next_state = transitions[state][_transition]
