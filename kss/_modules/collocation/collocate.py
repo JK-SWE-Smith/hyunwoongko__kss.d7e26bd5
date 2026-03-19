@@ -41,13 +41,9 @@ def collocate(
     References:
         This was copied from [Kollocate](https://github.com/Kyubyong/kollocate) and modified by Kss
     """
-    text, finish = _check_text(text)
 
     if finish:
         return {}
-
-    verbose = _check_type(verbose, "verbose", bool)
-    num_workers = _check_num_workers(text, num_workers)
 
     if not isinstance(text, str):
         verbose = False
