@@ -110,11 +110,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
 
     def combine(arr):
         group = []
-        for i in range(len(arr)):
-            h = HANGUL[arr[i]]
-            if i == 0 or is_vowel(last(group)[0]) != is_vowel(h):
-                group.append([])
-            last(group).append(h)
 
         def connect(e):
             w = "".join(e)
