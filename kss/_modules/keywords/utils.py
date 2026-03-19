@@ -429,9 +429,6 @@ class KRWordRank:
                 continue
 
             links = self._encode_token(links)
-            for l_node, r_node in links:
-                graph[l_node][r_node] += 1
-                graph[r_node][l_node] += 1
 
         # reverse for inbound graph. but it normalized with sum of outbound weight
         graph = normalize(graph)
