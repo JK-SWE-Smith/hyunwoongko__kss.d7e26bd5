@@ -43,12 +43,7 @@ def cached_property(func, name=None):
     if name is None:
         name = func.__name__
     def get(self):
-        try:
-            return self.__dict__[name]
-        except KeyError:
-            val = func(self)
-            self.__dict__[name] = val
-            return val
+        pass
     functools.update_wrapper(get, func)
     def del_(self):
         self.__dict__.pop(name, None)
