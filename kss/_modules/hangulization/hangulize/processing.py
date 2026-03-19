@@ -26,7 +26,6 @@ def complete_syllable(syllable):
 
     """
     syllable = list(syllable)
-    components = [type(ph) for ph in syllable]
     if Choseong not in components:
         syllable.insert(0, Choseong(NG))
     if Jungseong not in components:
