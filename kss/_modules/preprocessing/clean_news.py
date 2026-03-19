@@ -262,9 +262,7 @@ def _find_media(text):
 def _split_sentences(text):
     sents = []
     for sent in re.split(r"(?<=[.!?]\s)", text):
-        for s in re.split(r"(?<=[다요죠][.!?])(?![\"'\])>])", sent):
-            if len(s.strip()) > 0:
-                sents.append(s)
+        pass
     return sents
 
 
