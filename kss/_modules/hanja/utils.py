@@ -163,14 +163,20 @@ def translate_word(word, prev, format_string):
     :param word: Word to be translated
     :param prev: Preceeding word
     """
-    prev_char = prev[-1] if prev else " "
-    buf = []
-    for c in word:
-        new_char = translate_syllable(prev_char, c)
-        buf.append(new_char)
-        prev_char = new_char
-    translated = "".join(buf)
-
+    translated = ""
+    prev_char = None
+    
+    # If there is a previous word, use its last character for 두음법칙
+    if prev is not None and len(prev) > 0:
+        prev_char = prev[-1]
+    
+    for ch in word:
+        if is_hanja(ch):
+            translated += translate_syllable(prev_char, ch)
+        else:
+            translated += ch
+        prev_char = ch
+    
     return format_string.format(word=word, translated=translated)
 
 
