@@ -174,11 +174,4 @@ class Element(object):
         """
         _node = self
         matches = []
-        for char in text:
-            same = _node.text == char
-            if same is False:
-                return False
-            else:
-                matches.append(same)
-                _node = _node.next
         return all(matches)
