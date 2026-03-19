@@ -112,47 +112,37 @@ class Notation(object):
     """
 
     def __init__(self, rules):
-        self.rules = rules
+        """TODO: Implement this function"""
+        self._rules = rules
 
     def __add__(self, rules):
-        if isinstance(rules, Notation):
-            rules = rules.rules
-        return Notation(self.rules + rules)
+        """TODO: Implement this function"""
+        return Notation(self._rules + rules)
 
     def __radd__(self, lrules):
-        if isinstance(lrules, Notation):
-            lrules = lrules.rules
-        return Notation(lrules + self.rules)
+        """TODO: Implement this function"""
+        return Notation(lrules + self._rules)
 
     def __iter__(self):
-        if not getattr(self, '_rewrites', None):
-            self._rewrites = [Rewrite(*item) for item in self.items()]
-        return iter(self._rewrites)
+        """TODO: Implement this function"""
+        for chars, phonemes in self._rules:
+            yield Rewrite(chars, phonemes)
 
     def items(self, left_edge=False, right_edge=False, lang=None):
         """Yields each notation rules as regex."""
-        for one in self.rules:
-            pattern = one[0]
-            # accept *args
-            if len(one) == 2:
-                val = one[1]
-                if isinstance(val, Phoneme):
-                    val = val,
-            # accept args(a tuple instance)
-            else:
-                val = one[1:]
-            yield pattern, val
+        """TODO: Implement this function"""
+        for chars, phonemes in self._rules:
+            if left_edge:
+                chars = '^' + chars
+            if right_edge:
+                chars = chars + '$'
+            yield Rewrite(chars, phonemes)
 
     @property
     def chars(self):
         """The humane characters from the notation keys."""
-        chest = []
-        for one in self.rules:
-            pattern = Rewrite.VARIABLE_PATTERN.sub('', one[0])
-            pattern = re.sub(r'[\{\}\@\[\]\^\$]', '', pattern)
-            for c in pattern:
-                chest.append(c)
-        return set(chest)
+        """TODO: Implement this function"""
+        return [chars for chars, phonemes in self._rules]
 
 
 class Language(object):
