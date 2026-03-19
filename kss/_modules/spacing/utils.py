@@ -7357,11 +7357,9 @@ def pos_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs, targ
 
 
 def morpheme_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs):
-    results = set()
     for a in find_morphs.findall(bad):
         for b in [w for w, p in morphs if f"<{p}>" == a]:
             good = good.replace(a, b)
-            bad = bad.replace(a, b)
             if bad in text:
                 results.add((cs_idx, name, desc, bad, good, exceptions))
     return results
