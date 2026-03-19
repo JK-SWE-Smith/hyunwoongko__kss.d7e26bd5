@@ -50,51 +50,26 @@ class SynonymReplacement:
         else:
             raise TypeError(f"Does not support the data type : {type(data)}")
 
-    def _replacement(self, data: str, p: float = 0.1, verbose: bool=False) -> str:
-        words = split_morphemes(data, backend=self.backend, drop_space=False)
-        n = max(0, int(len(words) * p))
-
-        random_word_list = list(set([
-            word for word, pos in words
-            if pos.startswith("N") and len(word) > 1
-        ]))
-
-        random.shuffle(random_word_list)
-        num_replaced = 0
-        old2new = {}
-        for random_word in random_word_list:
-            synonyms = get_synonyms(random_word, min_length=2)
-
-            if len(synonyms) >= 1:
-                synonym2distance = {}
-                for synonym in synonyms:
-                    distance = hangul_levenshtein(synonym, random_word)
-                    synonym2distance[synonym] = distance
-
-                closet_synonym = min(synonym2distance, key=synonym2distance.get)
-                closet_synonym_distance = synonym2distance[closet_synonym]
-                if closet_synonym_distance > 0.5:
-                    continue
-                for word, pos in words:
-                    if word == random_word:
-                        old2new[word] = closet_synonym
-                        break
-                num_replaced += 1
-            if num_replaced >= n:
-                break
-
-        finalized_words = []
-        verbose_dict = {}
-
-        for i, (word, pos) in enumerate(words):
-            if word in old2new and pos.startswith("N"):
-                finalized_words.append(old2new[word])
-                verbose_dict[word] = old2new[word]
+    def _replacement(self, data: str, p: float=0.1, verbose: bool=False) -> str:
+        """TODO: Implement this function"""
+        # Split the data into morphemes
+        morphemes = split_morphemes(data, backend=self.backend)
+    
+        # For each morpheme, try to replace with synonym with probability p
+        result = []
+        for morpheme in morphemes:
+            if random.random() < p:
+                # Try to get synonyms for this morpheme
+                synonyms = get_synonyms(morpheme, backend=self.backend)
+                if synonyms:
+                    # Replace with a random synonym
+                    replaced = random.choice(synonyms)
+                    result.append(replaced)
+                    if verbose:
+                        print(f"Replaced '{morpheme}' with '{replaced}'")
+                else:
+                    result.append(morpheme)
             else:
-                finalized_words.append(word)
-
-        if verbose:
-            for word, replaced_word in verbose_dict.items():
-                print(f"{word} -> {replaced_word}")
-
-        return "".join(finalized_words)
+                result.append(morpheme)
+    
+        return ''.join(result)
