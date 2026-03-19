@@ -13,12 +13,10 @@ from kss._utils.sanity_checks import (
 )
 
 
-def split_morphemes(
-    text: Union[str, List[str], Tuple[str]],
-    backend: str = "auto",
-    num_workers: Union[int, str] = "auto",
-    drop_space: bool = True,
-) -> Union[List[Tuple[str, str]], List[List[Tuple[str, str]]], Union[List, Tuple]]:
+def split_morphemes(text: Union[str, List[str], Tuple[str]], backend: str=
+    'auto', num_workers: Union[int, str]='auto', drop_space: bool=True
+    ) ->Union[List[Tuple[str, str]], List[List[Tuple[str, str]]], Union[
+    List, Tuple]]:
     """
     This splits texts into morphemes.
 
@@ -40,13 +38,24 @@ def split_morphemes(
         >>> print(output)
         [('아버지', 'NNG'), ('가', 'JKS'), ('방', 'NNG'), ('에', 'JKB'), ('들어오', 'VV'), ('시', 'EP'), ('다', 'EF'), ('.', 'SF')]
     """
-    text, finish = _check_text(text)
-    drop_space = _check_type(drop_space, "drop_space", bool)
-
-    if finish:
-        return text
-
-    num_workers = _check_num_workers(text, num_workers)
+    # Check and validate inputs
+    text = _check_text(text)
     backend = _check_analyzer_backend_mecab_pecab_only(backend)
-    result = _run_job(partial(backend.pos, drop_space=drop_space), text, num_workers)
-    return result
+    num_workers = _check_num_workers(num_workers)
+    _check_type(text, (str, list, tuple), 'text')
+
+    # Import the backend analyzer
+    from kss._utils.analyzer import _get_analyzer
+
+    # Get the analyzer
+    analyzer = _get_analyzer(backend)
+
+    # Define the processing function
+    def process(text):
+        result = analyzer.analyze(text)
+        if drop_space:
+            result = [(morpheme, tag) for morpheme, tag in result if morpheme.strip() != '']
+        return result
+
+    # Run the job with multiprocessing
+    return _run_job(process, text, num_workers)
