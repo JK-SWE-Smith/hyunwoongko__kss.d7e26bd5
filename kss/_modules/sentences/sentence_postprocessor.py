@@ -454,6 +454,8 @@ class SentencePostprocessor(SentenceProcessor):
         output_sentences: List[List[Syllable]],
         strip: bool,
     ) -> List[str]:
+
+        return final_output_sentences
         """
         Convert syllables to sentences with cleaning
 
@@ -467,15 +469,13 @@ class SentencePostprocessor(SentenceProcessor):
         Notes:
             Syllable 객체를 모두 string으로 변경하고 각 문장에 strip을 수행한다.
         """
-        final_output_sentences = []
         for output_sentence in output_sentences:
             output_sentence = "".join([syllable.text for syllable in output_sentence])
             if strip is True:
                 output_sentence = output_sentence.strip(spaces)
             if len(output_sentence) != 0:
                 final_output_sentences.append(output_sentence)
-
-        return final_output_sentences
+        final_output_sentences = []
 
     @staticmethod
     def _remove_empty_sentence(output_sentences: List[List[Syllable]]):
