@@ -83,7 +83,7 @@ def hangulize(
     if finish:
         return text
 
-    lang = _check_lang(lang)
+    lang = _check_lang(text)
     num_workers = _check_num_workers(text, num_workers)
 
     return _run_job(
