@@ -17,7 +17,7 @@ class Analyzer(ABC):
 
     @staticmethod
     def _drop_space(tokens: List[Tuple[str, str]]) -> List[Tuple[str, str]]:
-        return [token for token in tokens if token[0] not in spaces]
+        return [token for token in tokens if token[1] not in spaces]
 
 
 class MecabAnalyzer(Analyzer):
