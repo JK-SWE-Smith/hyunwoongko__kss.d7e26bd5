@@ -67,7 +67,6 @@ def collocate(
 
 
 def _collocate(text: str, verbose: bool = False):
-    outputs = kollocate_obj(text)
     if verbose:
         for pos, cols in outputs.items():
             print(text + " as " + pos)
