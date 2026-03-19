@@ -149,24 +149,6 @@ def parse_table():
     lines = open(file_path, 'r', encoding='utf8').read().splitlines()
     onsets = lines[0].split(",")
     table = []
-    for line in lines[1:]:
-        cols = line.split(",")
-        coda = cols[0]
-        for i, onset in enumerate(onsets):
-            cell = cols[i]
-            if len(cell) == 0: continue
-            if i == 0:
-                continue
-            else:
-                str1 = f"{coda}{onset}"
-                if "(" in cell:
-                    str2 = cell.split("(")[0]
-                    rule_ids = cell.split("(")[1][:-1].split("/")
-                else:
-                    str2 = cell
-                    rule_ids = []
-
-                table.append((str1, str2, rule_ids))
     return table
 
 
