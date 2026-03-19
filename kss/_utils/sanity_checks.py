@@ -352,14 +352,14 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
 
     elif backend == "pecab":
         if pecab_backend._backend is not None:
-            return pecab_backend
-        else:
             raise ImportError(
                 "Oops! You specified `backend` as 'pecab', but you don't have pecab in your environment.\n"
                 "If you want to use pecab backend, please install pecab!\n"
                 "Please refer to following web sites for details:\n"
                 "- pecab: https://github.com/hyunwoongko/pecab\n"
             )
+        else:
+            return pecab_backend
 
     if backend == "auto":
         if mecab_backend._backend == "mecab":
@@ -379,6 +379,18 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
             return mecab_backend
 
         elif pecab_backend._backend == "pecab":
+            if not FAST_INFORM:
+
+                logger.warning(
+                    "Both mecab and pecab are not supported in your environment.\n"
+                    "Kss will take character-based analyzer as a backend. :D\n"
+                    "For you information, this is the fast algorithm used Kss version < 3.0.\n"
+                    "So it may be inaccurate than other backends.\n"
+                )
+                FAST_INFORM = True
+
+            return fast_backed
+        else:
             if not PECAB_INFORM:
 
                 installation_help_message = _message_by_user_os(
@@ -402,18 +414,6 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
                 PECAB_INFORM = True
 
             return pecab_backend
-        else:
-            if not FAST_INFORM:
-
-                logger.warning(
-                    "Both mecab and pecab are not supported in your environment.\n"
-                    "Kss will take character-based analyzer as a backend. :D\n"
-                    "For you information, this is the fast algorithm used Kss version < 3.0.\n"
-                    "So it may be inaccurate than other backends.\n"
-                )
-                FAST_INFORM = True
-
-            return fast_backed
 
 
 def _check_num_workers(
