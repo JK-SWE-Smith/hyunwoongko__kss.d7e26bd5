@@ -182,14 +182,4 @@ class SentencePreprocessor(SentenceProcessor):
             List[Syllable]: preprocessed syllables
         """
         new_syllables = []
-        for syllable in syllables:
-            if syllable.check_pos("EMOJI") and not syllable.prev.check_pos("EMOJI"):
-                space_syllable = Syllable(" ", "SP", idx=syllable.idx)
-                if syllable.prev is not None:
-                    space_syllable.prev = syllable.prev
-                space_syllable.next = syllable
-                syllable.prev = space_syllable
-
-                new_syllables.append(space_syllable)
-            new_syllables.append(syllable)
         return new_syllables
