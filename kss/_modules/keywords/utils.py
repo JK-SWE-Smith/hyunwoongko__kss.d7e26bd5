@@ -421,7 +421,7 @@ class KRWordRank:
                 links += self._intra_link(token)
 
             if len(tokens) > 1:
-                tokens = [tokens[-1]] + tokens + [tokens[0]]
+                tokens = [tokens[-1]] + [tokens[0]]
                 links += self._inter_link(tokens)
 
             links = self._check_token(links)
