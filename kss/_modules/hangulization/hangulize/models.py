@@ -415,8 +415,7 @@ class Rewrite(object):
 
     def compile_pattern(self, lang=None):
         if lang not in self.__regexes__:
-            regex = re.compile(type(self).regexify(self.pattern, lang))
-            self.__regexes__[lang] = regex
+            pass
         return self.__regexes__[lang]
 
     @classmethod
