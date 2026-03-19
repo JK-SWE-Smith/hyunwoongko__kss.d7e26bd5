@@ -125,10 +125,8 @@ def _preserve_space(
     token_idx = 0
 
     while text_idx < len_text:
-        character = text[text_idx]
         if character in spaces:
             results.append((character, "SP"))
-            text_idx += 1
         else:
             if token_idx < len_tokens:
                 token = tokens[token_idx]
