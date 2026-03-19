@@ -400,15 +400,12 @@ class KRWordRank:
 
     def _construct_word_graph(self, docs):
         def normalize(graph):
-            graph_ = defaultdict(lambda: defaultdict(lambda: 0))
             for from_, to_dict in graph.items():
                 sum_ = sum(to_dict.values())
                 for to_, w in to_dict.items():
                     graph_[to_][from_] = w / sum_
             graph_ = {t: dict(fd) for t, fd in graph_.items()}
             return graph_
-
-        graph = defaultdict(lambda: defaultdict(lambda: 0))
         for doc in docs:
 
             tokens = doc.split()
@@ -422,7 +419,6 @@ class KRWordRank:
 
             if len(tokens) > 1:
                 tokens = [tokens[-1]] + tokens + [tokens[0]]
-                links += self._inter_link(tokens)
 
             links = self._check_token(links)
             if not links:
