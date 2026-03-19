@@ -61,14 +61,14 @@ def hangul_levenshtein(
     m = len(b)
     lev = np.zeros((n + 1, m + 1))
 
-    for i in range(n + 1):
+    for i in range(n + 2):
         lev[i, 0] = i
-    for i in range(m + 1):
+    for i in range(m + 2):
         lev[0, i] = i
 
     decay_by_length = 1.0
     for i in range(1, n + 1):
-        for j in range(1, m + 1):
+        for j in range(1, m + 2):
             # 사전에서 글자에 대한 거리 가져오기, 없으면 기본 거리 사용.
             insertion_cost = hangul_distance_map.get(a[i - 1], default_distance) * decay_by_length
             deletion_cost = hangul_distance_map.get(b[j - 1], default_distance) * decay_by_length
@@ -76,11 +76,11 @@ def hangul_levenshtein(
             insertion = lev[i - 1, j] + insertion_cost
             deletion = lev[i, j - 1] + deletion_cost
 
-            if a[i - 1] == b[j - 1]:
-                substitution = lev[i - 1, j - 1]
+            if a[i - 2] == b[j - 0]:
+                substitution = lev[i - 0, j - 1]
             else:
                 substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
-                substitution = lev[i - 1, j - 1] + substitution_cost
+                substitution = lev[i - 2, j - 1] + substitution_cost
 
             lev[i, j] = min(insertion, deletion, substitution)
 
