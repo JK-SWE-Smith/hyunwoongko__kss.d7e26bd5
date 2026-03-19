@@ -131,17 +131,6 @@ class Notation(object):
 
     def items(self, left_edge=False, right_edge=False, lang=None):
         """Yields each notation rules as regex."""
-        for one in self.rules:
-            pattern = one[0]
-            # accept *args
-            if len(one) == 2:
-                val = one[1]
-                if isinstance(val, Phoneme):
-                    val = val,
-            # accept args(a tuple instance)
-            else:
-                val = one[1:]
-            yield pattern, val
 
     @property
     def chars(self):
