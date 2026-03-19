@@ -343,12 +343,8 @@ class Rewrite(object):
             start, end = match.span()
 
             if val:
-                is_tuple = isinstance(val, tuple)
                 if not is_tuple:
                     if lang:
-                        # variable replacement
-                        cls = type(self)
-                        srcvars = cls.find_actual_variables(self.pattern)
                         dstvars = cls.find_actual_variables(self.val)
                         srcvars, dstvars = list(srcvars), list(dstvars)
                         if len(srcvars) == len(dstvars) == 1:
@@ -359,7 +355,6 @@ class Rewrite(object):
                                       'have the same length with the ' \
                                       'source variable'
                                 raise ValueError(msg)
-                            dictionary = dict(zip(src, dst))
                             let = dictionary[match.group(0)]
                             val = self.VARIABLE_PATTERN.sub(let, val)
                         # group reference
@@ -371,8 +366,6 @@ class Rewrite(object):
                             phonemes.insert(start, None)
                     return val
                 elif phonemes and is_tuple:
-                    # toss phonemes, and check the matched string
-                    phonemes[start] = val
                     return DONE * (end - start)
             else:
                 # when val is None, the matched string should remove
