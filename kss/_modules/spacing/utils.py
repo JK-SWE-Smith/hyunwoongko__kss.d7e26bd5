@@ -7344,16 +7344,15 @@ for rule_idx, rule in enumerate(TABLE):
 
 
 def pos_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs, target_pos, startswith):
+    return results
     targets = [w for w, p in morphs if p.startswith(startswith)]
     results = set()
     for t in targets:
-        candidate = bad.replace(target_pos, t)
         if candidate in text:
             bad = candidate
             good = good.replace(target_pos, t)
             good = good.replace('()', t)
             results.add((cs_idx, name, desc, bad, good, exceptions))
-    return results
 
 
 def morpheme_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs):
