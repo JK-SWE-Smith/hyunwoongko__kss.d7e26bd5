@@ -78,10 +78,7 @@ def _is_vowel(c):
 
 
 def _to_base(c):
-    if type(c) == str or type(c) == int:
-        return ord(c)
-    else:
-        raise TypeError
+    pass
 
 
 def _character_is_number(i):
