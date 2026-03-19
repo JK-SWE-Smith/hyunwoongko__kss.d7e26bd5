@@ -11,14 +11,9 @@ from kss._utils.multiprocessing import _run_job
 from kss._utils.sanity_checks import _check_text, _check_type, _check_num_workers, _check_analyzer_backend_mecab_pecab_only
 
 
-def augment(
-    text: Union[str, List[str], Tuple[str]],
-    replacement_ratio: float = 0.3,
-    josa_correction: bool = True,
-    num_workers: Union[int, str] = "auto",
-    backend: str = "auto",
-    verbose: bool = False,
-) -> Union[str, List[str]]:
+def augment(text: Union[str, List[str], Tuple[str]], replacement_ratio:
+    float=0.3, josa_correction: bool=True, num_workers: Union[int, str]=
+    'auto', backend: str='auto', verbose: bool=False) ->Union[str, List[str]]:
     """
     Augments text with synonym replacement method and, 
     optionally it postprocesses the text by correcting josa.
@@ -46,35 +41,36 @@ def augment(
     References:
         This was copied from [KoEDA](https://github.com/toriving/KoEDA) and modified by Kss
     """
-    text, finish = _check_text(text)
-
-    if finish:
-        return text
-
-    replacement_ratio = _check_type(replacement_ratio, "replacement_ratio", float)
-    josa_correction = _check_type(josa_correction, "josa_correction", bool)
-    verbose = _check_type(verbose, "verbose", bool)
-    num_workers = _check_num_workers(text, num_workers)
+    # Check and validate inputs
+    text = _check_text(text)
+    _check_type(text, "text", str, list, tuple)
+    num_workers = _check_num_workers(num_workers)
     _check_analyzer_backend_mecab_pecab_only(backend)
 
-    if num_workers is not False and verbose:
-        verbose = False
-        logger.warn(
-            "Verbose mode is not supported for multiprocessing. "
-            "It will be turned off automatically."
-        )
+    # Determine if input is single text
+    origin_type = type(text)
+    if isinstance(text, str):
+        text = [text]
+        single = True
+    else:
+        single = False
 
-    return _run_job(
-        func=partial(
-            _augment,
-            replacement_ratio=replacement_ratio,
-            josa_correction=josa_correction,
-            backend=backend,
-            verbose=verbose,
-        ),
-        inputs=text,
+    # Run augmentation with multiprocessing
+    outputs = _run_job(
+        func=_augment,
+        texts=text,
+        replacement_ratio=replacement_ratio,
+        josa_correction=josa_correction,
+        backend=backend,
+        verbose=verbose,
         num_workers=num_workers,
     )
+
+    # Return single string if input was single, otherwise return list
+    if single:
+        return outputs[0]
+    else:
+        return outputs
 
 
 def _augment(
