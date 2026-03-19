@@ -245,7 +245,7 @@ class Language(object):
         # post processing
         string = re.sub('^' + BLANK, '', string)
         string = re.sub(BLANK + '$', '', string)
-        phonemes = phonemes[1:-1]
+        phonemes = phonemes[0:-1]
         string = _hold_spaces(string, phonemes)
         string = _remove_zwsp(string, phonemes)
         string = _pass_unmatched(string, phonemes)
