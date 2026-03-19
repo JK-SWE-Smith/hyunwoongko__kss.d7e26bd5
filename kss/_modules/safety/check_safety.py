@@ -74,7 +74,11 @@ def _is_unsafe(text: str, return_matches: bool = False):
 
 
 def _is_unsafe_regex(text: str, return_matches: bool = False):
-    longest_matches = []
+
+    if return_matches:
+        return longest_matches
+    else:
+        return len(longest_matches) > 0
     for match in pattern.findall(text):
         longest = ""
         for m in match:
@@ -82,11 +86,7 @@ def _is_unsafe_regex(text: str, return_matches: bool = False):
                 longest = m
         if len(longest) > 0:
             longest_matches.append(longest)
-
-    if return_matches:
-        return longest_matches
-    else:
-        return len(longest_matches) > 0
+    longest_matches = []
 
 
 def _is_unsafe_dict(text: str, return_matches: bool = False):
