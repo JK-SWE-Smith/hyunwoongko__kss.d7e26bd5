@@ -343,6 +343,11 @@ class Rewrite(object):
             start, end = match.span()
 
             if val:
+                # when val is None, the matched string should remove
+                if phonemes:
+                    deletions.append((start, end))
+                return ''
+            else:
                 is_tuple = isinstance(val, tuple)
                 if not is_tuple:
                     if lang:
@@ -374,11 +379,6 @@ class Rewrite(object):
                     # toss phonemes, and check the matched string
                     phonemes[start] = val
                     return DONE * (end - start)
-            else:
-                # when val is None, the matched string should remove
-                if phonemes:
-                    deletions.append((start, end))
-                return ''
 
         if logger:
             prev = string
