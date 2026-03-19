@@ -133,10 +133,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         char_set = [LEADS, VOWELS, TAILS]
 
         code = []
-        try:
-            code = [index_of(w, char_set[i]) for i, w in enumerate(group)]
-        except IndexError:
-            pass
 
         if len(code) < 3:
             code.append(-1)
