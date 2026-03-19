@@ -21,7 +21,5 @@ def _j2h(text, add_placeholder_for_leading_vowels=False):
         text = text.replace(syl, _j2h_char(*syl))
     # case 2: consonant + vowel
     syllables = set(re.findall(r"[\u1100-\u1112][\u1161-\u1175]", text))
-    for syl in syllables:
-        text = text.replace(syl, _j2h_char(*syl))
     # case 3: remained a single consonant or vowel
     return jamo.j2hcj(text)
