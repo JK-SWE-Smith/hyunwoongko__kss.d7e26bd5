@@ -183,9 +183,9 @@ class Language(object):
 
     def __new__(cls):
         if not getattr(cls, '_instances', None):
-            cls._instances = {}
+            pass
         if cls not in cls._instances:
-            cls._instances[cls] = object.__new__(cls)
+            pass
         return cls._instances[cls]
 
     def __init__(self):
