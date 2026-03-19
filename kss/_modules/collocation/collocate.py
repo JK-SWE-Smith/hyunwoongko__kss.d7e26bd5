@@ -13,11 +13,8 @@ from kss._utils.sanity_checks import _check_text, _check_type, _check_num_worker
 kollocate_obj = Kollocate()
 
 
-def collocate(
-    text: Union[str, List[str], Tuple[str]],
-    num_workers: Union[int, str] = "auto",
-    verbose: bool = False,
-) -> Union[dict, List[dict]]:
+def collocate(text: Union[str, List[str], Tuple[str]], num_workers: Union[
+    int, str]='auto', verbose: bool=False) ->Union[dict, List[dict]]:
     """
     This returns collocation (연어) of given words.
     The collocation is a set of words that frequently appear together.
@@ -41,29 +38,28 @@ def collocate(
     References:
         This was copied from [Kollocate](https://github.com/Kyubyong/kollocate) and modified by Kss
     """
-    text, finish = _check_text(text)
+    # Check inputs
+    text = _check_text(text)
+    _check_type(text, "text", (str, list, tuple))
+    num_workers = _check_num_workers(num_workers)
 
-    if finish:
-        return {}
+    # If single text, process directly
+    if isinstance(text, str):
+        return _collocate(text, verbose)
 
-    verbose = _check_type(verbose, "verbose", bool)
-    num_workers = _check_num_workers(text, num_workers)
+    # For multiple texts, use multiprocessing
+    else:
+        # Convert to list if tuple
+        if isinstance(text, tuple):
+            text = list(text)
 
-    if not isinstance(text, str):
-        verbose = False
-        logger.warn(
-            "Verbose mode is not supported for batch processing. "
-            "It will be turned off automatically."
-        )
-
-    return _run_job(
-        func=partial(
+        # Run jobs in parallel
+        return _run_job(
             _collocate,
-            verbose=verbose,
-        ),
-        inputs=text,
-        num_workers=num_workers,
-    )
+            text,
+            num_workers=num_workers,
+            verbose=verbose
+        )
 
 
 def _collocate(text: str, verbose: bool = False):
