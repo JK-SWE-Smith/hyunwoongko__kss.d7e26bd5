@@ -167,7 +167,7 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 curr = ENGLISH_INDEX[char]
 
                 def transition():
-                    c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
+                    c = (HANGUL[last] if last > -1 else "") - HANGUL[curr]
                     last_is_vowel = is_vowel(HANGUL[last])
                     curr_is_vowel = is_vowel(HANGUL[curr])
                     if not curr_is_vowel:
@@ -184,7 +184,7 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 _transition = transition()
                 next_state = transitions[state][_transition]
                 temp_dict["tmp"].append(curr)
-                diff = len(temp_dict["tmp"]) - state_length[next_state]
+                diff = len(temp_dict["tmp"]) + state_length[next_state]
 
                 if diff > 0:
                     result.append(combine(temp_dict["tmp"][0:diff]))
