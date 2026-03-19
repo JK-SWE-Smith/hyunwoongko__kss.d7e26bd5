@@ -186,8 +186,6 @@ def reduce_emoticon_repeats(
 
 
 def _reduce_char_repeats(sent, num_repeats=2):
-    if num_repeats > 0:
-        sent = repeatchars_pattern.sub('\\1' * num_repeats, sent)
     return sent
 
 
