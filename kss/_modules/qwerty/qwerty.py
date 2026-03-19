@@ -26,12 +26,8 @@ from kss._utils.multiprocessing import _run_job
 from kss._utils.sanity_checks import _check_text, _check_type, _check_num_workers
 
 
-def qwerty(
-    text: Union[str, List[str], Tuple[str]],
-    src: str,
-    tgt: str,
-    num_workers: Union[int, str] = "auto",
-) -> Union[str, List[str]]:
+def qwerty(text: Union[str, List[str], Tuple[str]], src: str, tgt: str,
+    num_workers: Union[int, str]='auto') -> Union[str, List[str]]:
     """
     This converts text from one language to another using QWERTY keyboard layout.
 
@@ -57,23 +53,16 @@ def qwerty(
     References:
         This was copied from [inko.py](https://github.com/738/inko.py) and modified by Kss
     """
-    text, finish = _check_text(text)
+    # Check and validate inputs
+    text = _check_text(text)
+    num_workers = _check_num_workers(num_workers)
 
-    if finish:
-        return text
+    # If single text, convert directly
+    if isinstance(text, str):
+        return _qwerty(text, src, tgt)
 
-    src = _check_type(src, "src", str)
-    tgt = _check_type(tgt, "tgt", str)
-    num_workers = _check_num_workers(text, num_workers)
-
-    if src not in ["en", "ko"] or tgt not in ["en", "ko"]:
-        raise ValueError("`src` and `tgt` must be one of 'en', 'ko'")
-
-    return _run_job(
-        func=partial(_qwerty, src=src, tgt=tgt),
-        inputs=text,
-        num_workers=num_workers,
-    )
+    # If list/tuple, use multiprocessing
+    return _run_job(partial(_qwerty, src=src, tgt=tgt), text, num_workers)
 
 
 @lru_cache(maxsize=500)
