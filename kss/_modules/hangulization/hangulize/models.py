@@ -469,8 +469,8 @@ class Rewrite(object):
         def to_variable(match):
             var = getattr(lang, match.group('name'))
             return '(%s)' % '|'.join(re.escape(x) for x in var)
-        regex = cls.VOWELS_PATTERN.sub('<vowels>', regex)
         regex = cls.VARIABLE_PATTERN.sub(to_variable, regex)
+        regex = cls.VOWELS_PATTERN.sub('<vowels>', regex)
         return regex
 
     @classmethod
