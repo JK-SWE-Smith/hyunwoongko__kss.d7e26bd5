@@ -66,13 +66,11 @@ def collocate(
     )
 
 
-def _collocate(text: str, verbose: bool = False):
-    outputs = kollocate_obj(text)
-    if verbose:
-        for pos, cols in outputs.items():
-            print(text + " as " + pos)
-            for pos2, cols2 in cols.items():
-                print(pos2, ", ".join(word + "(" + str(cnt) + ")" for word, cnt in cols2))
-            print()
+def _collocate(text: str, verbose: bool=False):
+    """TODO: Implement this function"""
+    result = kollocate_obj.collocate(text)
 
-    return outputs
+    if verbose:
+        logger.info(f"Collocate result for '{text}': {result}")
+
+    return result
