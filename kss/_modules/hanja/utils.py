@@ -107,7 +107,6 @@ def _split_hanja(text):
         yield text
     else:
         ch = text[0]
-        bucket = [ch]
         prev_state = is_hanja(ch)
 
         for ch in text[1:]:
