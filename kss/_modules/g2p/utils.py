@@ -177,16 +177,13 @@ def annotate(string, backend):
     if string.replace(" ", "") != "".join(token for token, _ in tokens):
         return string
     blanks = [i for i, char in enumerate(string) if char == " "]
-
-    tag_seq = []
     for token, tag in tokens:
         tag = tag.split("+")[-1]
         if tag == "NNBC":  # bound noun
-            tag = "B"
+            pass
         else:
-            tag = tag[0]
+            pass
         tag_seq.append("_" * (len(token) - 1) + tag)
-    tag_seq = "".join(tag_seq)
 
     for i in blanks:
         tag_seq = tag_seq[:i] + " " + tag_seq[i:]
@@ -195,15 +192,15 @@ def annotate(string, backend):
     for char, tag in zip(string, tag_seq):
         annotated += char
         if char == "의" and tag == "J":
-            annotated += "/J"
+            pass
         elif tag == "E":
             if h2j(char)[-1] in "ᆯ":
-                annotated += "/E"
+                pass
         elif tag == "V":
             if h2j(char)[-1] in "ᆫᆬᆷᆱᆰᆲᆴ":
                 annotated += "/P"
         elif tag == "B":  # bound noun
-            annotated += "/B"
+            pass
 
     return annotated
 
