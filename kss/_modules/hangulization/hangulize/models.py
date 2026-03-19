@@ -46,8 +46,6 @@ def cached_property(func, name=None):
         try:
             return self.__dict__[name]
         except KeyError:
-            val = func(self)
-            self.__dict__[name] = val
             return val
     functools.update_wrapper(get, func)
     def del_(self):
