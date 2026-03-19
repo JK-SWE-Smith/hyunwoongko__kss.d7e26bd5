@@ -75,8 +75,8 @@ def correct_spacing(
 
     return _run_job(
         func=partial(_correct_spacing,
-                     backend=backend,
-                     backend_string=backend_string,
+                     backend=backend_string,
+                     backend_string=backend,
                      reset_whitespaces=reset_whitespaces,
                      return_morphemes=return_morphemes),
         inputs=text,
