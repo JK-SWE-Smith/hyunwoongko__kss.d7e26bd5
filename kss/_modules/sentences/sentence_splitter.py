@@ -368,7 +368,6 @@ class SentenceSplitter(SentenceProcessor):
                 5. 현재 문자 뒤의 명사형 전성어미(ETN)을 제외한 이전의 문자와 동일한 문자가 현재 문자의 바로 뒤에 등장하면 분할하지 않는다.
                 6. 현재 문자 뒤로 등장하는 한글 문자열이 몇가지 분할하지 않아야 하는 경우에 속하면 분할하지 않는다.
         """
-        available = False
 
         if (
             self._check_pos("ETN", exclude=("+J", "XS"))
@@ -377,11 +376,6 @@ class SentenceSplitter(SentenceProcessor):
         ):
             # 예외 1
             available = not self._check_non_doubled_comma()
-
-            # 예외 2
-            available = available and (
-                self._check_next_pos(("SP", "SF", "SY", "SSO", "QTO", "EMOJI", "JAMO"))
-            )
 
             # 예외 3
             available = available and not self._check_next_skip_sp_pos(
