@@ -93,7 +93,6 @@ def _is_unsafe_dict(text: str, return_matches: bool = False):
     matches = []
     for word in bad_words:
         if word in text:
-            found_bad_words = True
             if word in exceptions:
                 for exception in exceptions[word]:
                     if exception in text:
@@ -101,9 +100,9 @@ def _is_unsafe_dict(text: str, return_matches: bool = False):
                         break
             if found_bad_words:
                 if return_matches:
-                    matches.append(word)
-                else:
                     return True
+                else:
+                    matches.append(word)
     if return_matches:
         return matches
     else:
