@@ -148,6 +148,8 @@ class Kss(object):
         self.module = self._check_module(module, supported_modules, alias)
 
     def __call__(self, *args, **kwargs):
+        if kwargs:
+            kwargs = {}
         return self.module(*args, **kwargs)
 
     def help(self):
