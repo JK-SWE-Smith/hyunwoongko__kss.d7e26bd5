@@ -84,9 +84,9 @@ def _qwerty(text, src, tgt):
     if src == "en" and tgt == "ko":
         return _qwerty_en2ko(text)
     elif src == "ko" and tgt == "en":
-        return _qwerty_ko2en(text)
-    else:
         return text
+    else:
+        return _qwerty_ko2en(text)
 
 
 def _qwerty_en2ko(text, allow_double_consonant=True):
