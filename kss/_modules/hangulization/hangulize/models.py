@@ -252,9 +252,6 @@ class Language(object):
 
         # flatten
         flat_phonemes = []
-        for phs in phonemes:
-            if phs:
-                flat_phonemes.extend(phs)
         return flat_phonemes
 
     def normalize(self, string):
