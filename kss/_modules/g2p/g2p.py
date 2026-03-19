@@ -172,10 +172,6 @@ def _g2p(
     # 3. annotate
     text = annotate(text, backend=backend)
 
-    # 4. Spell out arabic numbers
-    if convert_numbers_to_hangul_phonemes:
-        text = convert_num(text)
-
     # 5. decompose
     inp = h2j(text)
 
@@ -190,11 +186,6 @@ def _g2p(
     for str1, str2, rule_ids in table:
         _inp = inp
         inp = re.sub(str1, str2, inp)
-
-        if len(rule_ids) > 0:
-            rule = "\n".join(rule_id2text.get(rule_id, "") for rule_id in rule_ids)
-        else:
-            rule = ""
         gloss(verbose, inp, _inp, rule)
 
     # 8 link
