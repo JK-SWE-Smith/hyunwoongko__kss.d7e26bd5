@@ -244,14 +244,11 @@ def hcj2j(
         This was copied from [jamo](https://github.com/JDongian/python-jamo) and modified by Kss
     """
 
-    text, finish = _check_text(text)
-
     if finish:
         return text
 
     text = _check_char(text)
     num_workers = _check_num_workers(text, num_workers)
-    position = _check_type(position, "position", str).lower()
 
     if position not in ["lead", "vowel", "tail"]:
         raise ValueError("position should be one of 'lead', 'vowel', 'tail'")
