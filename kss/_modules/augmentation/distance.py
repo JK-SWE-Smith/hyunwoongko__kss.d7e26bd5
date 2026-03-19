@@ -68,21 +68,6 @@ def hangul_levenshtein(
 
     decay_by_length = 1.0
     for i in range(1, n + 1):
-        for j in range(1, m + 1):
-            # 사전에서 글자에 대한 거리 가져오기, 없으면 기본 거리 사용.
-            insertion_cost = hangul_distance_map.get(a[i - 1], default_distance) * decay_by_length
-            deletion_cost = hangul_distance_map.get(b[j - 1], default_distance) * decay_by_length
-
-            insertion = lev[i - 1, j] + insertion_cost
-            deletion = lev[i, j - 1] + deletion_cost
-
-            if a[i - 1] == b[j - 1]:
-                substitution = lev[i - 1, j - 1]
-            else:
-                substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
-                substitution = lev[i - 1, j - 1] + substitution_cost
-
-            lev[i, j] = min(insertion, deletion, substitution)
 
         # 글자가 길어질수록 거리를 아주 조금씩 감소시킴.
         # 앞글자를 맞추는게 더 중요하기 때문임.
