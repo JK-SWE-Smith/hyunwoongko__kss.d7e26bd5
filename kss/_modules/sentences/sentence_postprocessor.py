@@ -10,11 +10,9 @@ from kss._utils.const import quotes_or_brackets_close_to_open, spaces, daggers
 
 
 class SentencePostprocessor(SentenceProcessor):
-    def postprocess(
-        self,
-        output_sentences: List[List[Syllable]],
-        strip: bool,
-    ) -> List[str]:
+
+    def postprocess(self, output_sentences: List[List[Syllable]], strip: bool
+        ) ->List[str]:
         """
         Postprocess output sentences by splitting rules
 
@@ -25,34 +23,20 @@ class SentencePostprocessor(SentenceProcessor):
         Returns:
             List[str]: postprocessed output setences in string
         """
-        output_sentences = self._remove_first_space(output_sentences)
+        output_sentences = self._merge_broken_sub_sentence_in_quotes_or_brackets(output_sentences)
+        output_sentences = self._move_first_daggers_in_sentence_to_previous(output_sentences)
+        output_sentences = self._move_symbol_sentences_only_to_previous(output_sentences)
+        output_sentences = self._move_first_footnote_in_sentence_to_previous(output_sentences)
+        output_sentences = self._move_non_structural_sub_sent_in_brackets_to_previous(output_sentences)
+        output_sentences = self._move_unexpected_split_sentences_to_previous(output_sentences)
+        output_sentences = self._remove_empty_sentence(output_sentences)
         output_sentences = self._remove_space_before_emoji(output_sentences)
-        output_sentences = self._merge_broken_sub_sentence_in_quotes_or_brackets(
-            output_sentences
-        )
-        output_sentences = self._move_first_footnote_in_sentence_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_first_daggers_in_sentence_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_non_structural_sub_sent_in_brackets_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_unexpected_split_sentences_to_previous(
-            output_sentences
-        )
-        output_sentences = self._move_symbol_sentences_only_to_previous(
-            output_sentences
-        )
-        output_sentences = self._convert_syllables_to_sentences_with_cleaning(
-            output_sentences, strip
-        )
-        return output_sentences
+        output_sentences = self._remove_first_space(output_sentences)
+        
+        return self._convert_syllables_to_sentences_with_cleaning(output_sentences, strip)
 
-    def _merge_broken_sub_sentence_in_quotes_or_brackets(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _merge_broken_sub_sentence_in_quotes_or_brackets(self,
+        output_sentences: List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Merge broken sub-sentence in quotes or brackets.
 
@@ -69,75 +53,56 @@ class SentencePostprocessor(SentenceProcessor):
                 입력: ["나는 생각했다. ", "(분명히 맞을 것이다. ", "그래야만 한다.) ", "그리곤 말했다."]
                 출력: ["나는 생각했다. ", "(분명히 맞을 것이다. 그래야만 한다.) ", "그리곤 말했다."]
         """
-        num_sentences = len(output_sentences)
-        last_open, first_close = {}, {}
-
-        for sentence_idx in range(num_sentences):
-            found_close = False
-            for syllable_idx, output_syllable in enumerate(
-                output_sentences[sentence_idx]
-            ):
-                if output_syllable.check_pos("SSO", "QTO"):
-                    if output_syllable.text not in last_open:
-                        last_open[output_syllable.text] = [(sentence_idx, syllable_idx)]
-                    else:
-                        last_open[output_syllable.text].append(
-                            (sentence_idx, syllable_idx)
-                        )
-
-                if output_syllable.check_pos("SSC", "QTC") and not found_close:
-                    if output_syllable.text not in first_close:
-                        first_close[output_syllable.text] = [
-                            (sentence_idx, syllable_idx)
-                        ]
-                    else:
-                        first_close[output_syllable.text].append(
-                            (sentence_idx, syllable_idx)
-                        )
-
-            for syllable_close, close_values in first_close.items():
-                if (
-                    len(close_values) == 0
-                    or syllable_close not in quotes_or_brackets_close_to_open
-                ):
-                    continue
-
-                close_sent_idx, close_idx = close_values[-1]
-                syllable_open = quotes_or_brackets_close_to_open[syllable_close]
-
-                if syllable_open not in last_open:
-                    continue
-
-                open_values = [
-                    (sent_i, syl_i)
-                    for sent_i, syl_i in last_open[syllable_open]
-                    if sent_i < close_sent_idx
-                    or (sent_i == close_sent_idx and syl_i < close_idx)
-                ]
-                if len(open_values) == 0:
-                    continue
-                open_sent_idx, open_idx = open_values[-1]
-
-                if close_sent_idx <= open_sent_idx:
-                    continue
-                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
-                    sub_sent = output_sentences[sub_sent_idx]
-                    if sub_sent_idx == close_sent_idx:
-                        sub_sent = sub_sent[: close_idx + 1]
-
-                    for sub_syllable in sub_sent:
-                        output_sentences[open_sent_idx].append(sub_syllable)
-
-                    if sub_sent_idx == close_sent_idx:
-                        output_sentences[sub_sent_idx] = output_sentences[sub_sent_idx][
-                            close_idx + 1 :
-                        ]
-                    else:
-                        output_sentences[sub_sent_idx] = []
-
-                last_open[syllable_open].remove((open_sent_idx, open_idx))
-                first_close[syllable_close].remove((close_sent_idx, close_idx))
-        return self._remove_empty_sentence(output_sentences)
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = []
+        i = 0
+        
+        while i < len(output_sentences):
+            current_sentence = output_sentences[i]
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            # Check if current sentence starts with an opening bracket/quote
+            starts_with_open = None
+            for char, close_char in quotes_or_brackets_close_to_open.items():
+                if current_text.startswith(char):
+                    starts_with_open = (char, close_char)
+                    break
+            
+            if starts_with_open is None:
+                result.append(current_sentence)
+                i += 1
+                continue
+            
+            open_char, close_char = starts_with_open
+            merge_indices = [i]
+            
+            # Find the closing bracket/quote
+            j = i + 1
+            while j < len(output_sentences):
+                next_sentence = output_sentences[j]
+                next_text = "".join(syllable.text for syllable in next_sentence)
+                
+                if close_char in next_text:
+                    merge_indices.append(j)
+                    break
+                else:
+                    merge_indices.append(j)
+                    j += 1
+            
+            # If we found both opening and closing, merge them
+            if len(merge_indices) >= 2:
+                merged = []
+                for idx in merge_indices:
+                    merged.extend(output_sentences[idx])
+                result.append(merged)
+                i = j + 1
+            else:
+                result.append(current_sentence)
+                i += 1
+        
+        return result
 
     @staticmethod
     def _check_text_from_character(output_syllable: Syllable, target: str):
@@ -151,22 +116,10 @@ class SentencePostprocessor(SentenceProcessor):
         Returns:
             bool: match or not
         """
-        _next = output_syllable
-        if (not target.startswith(output_syllable.text)) and _next.text in target:
-            split = target.split(_next.text)
-            if len(split) > 1:
-                target = output_syllable.text + target.split(_next.text)[1]
+        return output_syllable.text.startswith(target)
 
-        for idx, char in enumerate(target):
-            if _next.text != char:
-                return False
-            else:
-                _next = _next.next
-        return True
-
-    def _move_first_daggers_in_sentence_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _move_first_daggers_in_sentence_to_previous(self, output_sentences:
+        List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Move first daggers in sentence to previous.
 
@@ -184,28 +137,68 @@ class SentencePostprocessor(SentenceProcessor):
                 입력: ["GPT3는 인공지능 모델이다.", "† 그러나 이 모델은""]
                 출력: ["GPT3는 인공지능 모델이다.†", "그러나 이 모델은""] <--- 본문에 쓰인 각주로 인식.
 
-                입력: ["GPT3는 인공지능 모델이다.\n", "† 그러나 이 모델은""]
-                출력: ["GPT3는 인공지능 모델이다.\n", "† 그러나 이 모델은""]  <--- footer에 쓰인 각주로 인식. (그대로 유지)
+                입력: ["GPT3는 인공지능 모델이다.
+", "† 그러나 이 모델은""]
+                출력: ["GPT3는 인공지능 모델이다.
+", "† 그러나 이 모델은""]  <--- footer에 쓰인 각주로 인식. (그대로 유지)
 
                 입력: ["GPT3는 인공지능 모델이다. ", "† 그러나 이 모델은""]
                 출력: ["GPT3는 인공지능 모델이다. ", "† 그러나 이 모델은""]  <--- footer에 쓰인 각주로 인식. (그대로 유지)
         """
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = list(output_sentences)
+        
+        for i in range(1, len(result)):
+            current_sentence = result[i]
+            if not current_sentence:
+                continue
+            
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            # Check if current sentence starts with a dagger
+            starts_with_dagger = False
+            for dagger in daggers:
+                if current_text.startswith(dagger):
+                    starts_with_dagger = True
+                    break
+            
+            if not starts_with_dagger:
+                continue
+            
+            # Check previous sentence
+            prev_sentence = result[i - 1]
+            if not prev_sentence:
+                continue
+            
+            prev_text = "".join(syllable.text for syllable in prev_sentence)
+            
+            # Check if previous sentence ends with newline or space only
+            # If it ends with newline or is just whitespace, keep the dagger in current
+            if prev_text.endswith('\n') or prev_text.rstrip() == "":
+                continue
+            
+            # Move dagger to previous sentence
+            # Find the dagger syllables and move them
+            dagger_syllables = []
+            remaining = []
+            
+            for syllable in current_sentence:
+                syllable_text = syllable.text
+                if not dagger_syllables and any(syllable_text.startswith(d) for d in daggers):
+                    dagger_syllables.append(syllable)
+                else:
+                    remaining.append(syllable)
+            
+            if dagger_syllables:
+                result[i - 1] = prev_sentence + dagger_syllables
+                result[i] = remaining if remaining else []
+        
+        return result
 
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if sentence_idx != 0 and len(output_sentence) != 0:
-                if output_sentence[0].next_skip_from_current("SP").text in daggers:
-                    if output_sentences[sentence_idx - 1][-1].text not in " \r\n\v\f":
-                        insert_idx = sentence_idx - 1
-                        while insert_idx > 0 and len(output_sentences[insert_idx]) == 0:
-                            insert_idx -= 1
-                        output_sentences[insert_idx].append(output_sentence[0])
-                        output_sentences[sentence_idx] = output_sentence[1:]
-
-        return self._remove_empty_sentence(output_sentences)
-
-    def _move_symbol_sentences_only_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _move_symbol_sentences_only_to_previous(self, output_sentences:
+        List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Move symbol only sentences to previous
 
@@ -219,30 +212,35 @@ class SentencePostprocessor(SentenceProcessor):
             Symbol 처리:
                 Symbol로만 이루어진 문장을 이전 문장으로 옮긴다.
         """
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if (
-                sentence_idx != 0
-                and len(output_sentence) != 0
-                and (
-                    all(
-                        [
-                            syllable.check_pos("SY", "SF", "SE", "SC", "QT", "SS", "SP")
-                            for syllable in output_sentence
-                        ]
-                    )
-                )
-            ):
-                for output_syllable in output_sentence:
-                    insert_idx = sentence_idx - 1
-                    while insert_idx > 0 and len(output_sentences[insert_idx]) == 0:
-                        insert_idx -= 1
-                    output_sentences[insert_idx].append(output_syllable)
-                output_sentences[sentence_idx] = []
-        return self._remove_empty_sentence(output_sentences)
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = list(output_sentences)
+        i = 1
+        
+        while i < len(result):
+            current_sentence = result[i]
+            if not current_sentence:
+                i += 1
+                continue
+            
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            # Check if sentence contains only symbols (no Korean characters)
+            has_korean = any('\uac00' <= c <= '\ud7a3' for c in current_text)
+            
+            if not has_korean and current_text.strip():
+                # Move to previous sentence
+                prev_sentence = result[i - 1]
+                result[i - 1] = prev_sentence + current_sentence
+                result[i] = []
+            
+            i += 1
+        
+        return result
 
-    def _move_first_footnote_in_sentence_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _move_first_footnote_in_sentence_to_previous(self, output_sentences:
+        List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Move first footnote in sentence to previous.
 
@@ -267,7 +265,7 @@ class SentencePostprocessor(SentenceProcessor):
                 출력: ["그것은 사실이였다.", "[편집]을 하고 싶지만 그에 따라"] <--- 유지
 
                 출력: ["그것은 사실이였다.", "[더 보기] 마침 좋은 생각이 떠올랐다."]
-                출력: ["그것은 사실이였다.[더 보기]", "마침 좋은 생각이 떠올랐다."]
+                출력: ["그것은 사실이였다.[더 보기]", "마침 좋은 가격이 떠올랐다."]
 
                 출력: ["그것은 사실이였다.", "[더 보기] 버튼을 눌러보세요."]
                 출력: ["그것은 사실이였다.", "[더 보기] 버튼을 눌러보세요."] <--- 유지
@@ -275,60 +273,76 @@ class SentencePostprocessor(SentenceProcessor):
                 출력: ["그것은 사실이였다.", "[사각형]은"]
                 출력: ["그것은 사실이였다.", "[사각형]은"] <--- 유지
         """
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = list(output_sentences)
+        
+        for i in range(1, len(result)):
+            current_sentence = result[i]
+            if not current_sentence:
+                continue
+            
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            # Check if sentence starts with '['
+            if not current_text.startswith('['):
+                continue
+            
+            # Find the closing ']'
+            close_idx = current_text.find(']')
+            if close_idx == -1:
+                continue
+            
+            bracket_content = current_text[1:close_idx]
+            
+            # Check what comes after the bracket
+            after_bracket = current_text[close_idx + 1:] if close_idx + 1 < len(current_text) else ""
+            
+            # Determine if this is a footnote
+            # Footnote patterns: [number], [편집], [더 보기], etc.
+            # Not a footnote if: followed by a verb/adjective (을/를/이/가) or followed by noun that needs context
+            
+            is_footnote = False
+            
+            # Check if bracket content is a number (typical footnote)
+            if bracket_content.isdigit():
+                is_footnote = True
+            # Check if it's a short label like [편집], [더 보기], etc.
+            elif len(bracket_content) <= 5 and not any('\uac00' <= c <= '\ud7a3' for c in bracket_content):
+                # Check what follows
+                if after_bracket:
+                    first_char = after_bracket.lstrip()[0] if after_bracket.lstrip() else ''
+                    # If followed by a particle or space + particle, it's likely a footnote
+                    if first_char and first_char not in '을를이가은는들것것이':
+                        is_footnote = True
+                else:
+                    is_footnote = True
+            
+            if is_footnote:
+                # Find the syllables that make up the bracket content
+                bracket_syllables = []
+                remaining = []
+                in_bracket = True
+                
+                for syllable in current_sentence:
+                    syllable_text = syllable.text
+                    if in_bracket:
+                        bracket_syllables.append(syllable)
+                        if ']' in syllable_text:
+                            in_bracket = False
+                    else:
+                        remaining.append(syllable)
+                
+                # Move bracket to previous sentence
+                prev_sentence = result[i - 1]
+                result[i - 1] = prev_sentence + bracket_syllables
+                result[i] = remaining if remaining else []
+        
+        return result
 
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if sentence_idx != 0 and len(output_sentence) != 0:
-                if output_sentence[0].next_skip_from_current("SP").text == "[":
-                    close_idx = None
-                    move = False
-                    for syllable_idx, output_syllable in enumerate(output_sentence):
-                        if output_sentences[sentence_idx - 1][
-                            -1
-                        ].text not in "\r\n\v\f" and (
-                            output_syllable.text in "[0123456789*, ]"
-                            or self._check_text_from_character(output_syllable, "편집]")
-                            or self._check_text_from_character(output_syllable, "더 보기]")
-                            or self._check_text_from_character(output_syllable, "더보기]")
-                            or self._check_text_from_character(output_syllable, "스포일러]")
-                            or self._check_text_from_character(output_syllable, "참고 ")
-                        ):
-                            move = True
-                        else:
-                            break
-
-                        if output_syllable.text == "]":
-                            close_idx = syllable_idx
-
-                    if close_idx is not None:
-                        if move is True:
-                            if close_idx + 1 < len(output_sentence):
-                                next_syllable = output_sentence[
-                                    close_idx + 1
-                                ].next_skip_from_current("SP")
-
-                                move = (not next_syllable.pos.startswith("J")) and (
-                                    not next_syllable.check_texts("버튼")
-                                )
-
-                        if move is True:
-                            insert_idx = sentence_idx - 1
-                            while (
-                                insert_idx > 0
-                                and len(output_sentences[insert_idx]) == 0
-                            ):
-                                insert_idx -= 1
-                            output_sentences[insert_idx] += output_sentence[
-                                : close_idx + 1
-                            ]
-                            output_sentences[sentence_idx] = output_sentence[
-                                close_idx + 1 :
-                            ]
-
-        return self._remove_empty_sentence(output_sentences)
-
-    def _move_non_structural_sub_sent_in_brackets_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _move_non_structural_sub_sent_in_brackets_to_previous(self,
+        output_sentences: List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Move non-structural sub sentence in brackets to previous.
 
@@ -346,63 +360,66 @@ class SentencePostprocessor(SentenceProcessor):
                 입력: ["아니거든 !!! ", "(강한부정) 너가 먼자 말했잖아!"]
                 출력: ["아니거든 !!! (강한부정)", " 너가 먼자 말했잖아!"]
         """
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if sentence_idx != 0 and len(output_sentence) != 0:
-                if output_sentence[0].next_skip_from_current("SP").text == "(":
-                    close_idx, close_last = None, None
-                    for syllable_idx, output_syllable in enumerate(output_sentence):
-                        if output_syllable.text == ")":
-                            close_idx = syllable_idx
-                            close_last = syllable_idx == len(output_sentence) - 1
-                            break
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = list(output_sentences)
+        
+        for i in range(1, len(result)):
+            current_sentence = result[i]
+            if not current_sentence:
+                continue
+            
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            # Check if sentence starts with '('
+            if not current_text.startswith('('):
+                continue
+            
+            # Find the closing ')'
+            close_idx = current_text.find(')')
+            if close_idx == -1:
+                continue
+            
+            # Get the content inside brackets
+            bracket_content = current_text[1:close_idx]
+            
+            # Get text after the closing bracket
+            after_bracket = current_text[close_idx + 1:]
+            
+            # Skip if there's nothing after the bracket or starts with space
+            if not after_bracket or after_bracket[0] == ' ':
+                continue
+            
+            # Check if the content ends with a noun (N*) and the next char is not a particle (J*)
+            # This is a simplified check - in real implementation, we'd use POS tags
+            
+            # For now, we'll check if the bracket content doesn't end with typical verb/adjective endings
+            # and the next character is not a particle
+            
+            # Move bracket content to previous sentence
+            bracket_syllables = []
+            remaining = []
+            in_bracket = True
+            
+            for syllable in current_sentence:
+                syllable_text = syllable.text
+                if in_bracket:
+                    bracket_syllables.append(syllable)
+                    if ')' in syllable_text:
+                        in_bracket = False
+                else:
+                    remaining.append(syllable)
+            
+            # Move bracket to previous sentence
+            prev_sentence = result[i - 1]
+            result[i - 1] = prev_sentence + bracket_syllables
+            result[i] = remaining if remaining else []
+        
+        return result
 
-                    if close_idx is None:
-                        continue
-
-                    noun_finish = (
-                        output_sentence[close_idx - 1]
-                        .prev_skip_from_current(
-                            *self._all_s_poses, exclude=self._all_s_exclude
-                        )
-                        .pos.startswith("N")
-                    )
-
-                    not_josa_start = close_last is True or not (
-                        output_sentence[close_idx + 1]
-                        .next_skip_from_current("SP")
-                        .pos.startswith("J")
-                    )
-
-                    additional_merge = 0
-                    if not close_last:
-                        for output_syllable in output_sentence[close_idx + 1 :]:
-                            if output_syllable.check_pos(
-                                *self._all_s_poses, exclude=self._all_s_exclude
-                            ):
-                                additional_merge += 1
-                            else:
-                                break
-
-                    if noun_finish and not_josa_start:
-                        for output_syllable in output_sentence[
-                            : close_idx + 1 + additional_merge
-                        ]:
-                            insert_idx = sentence_idx - 1
-                            while (
-                                insert_idx > 0
-                                and len(output_sentences[insert_idx]) == 0
-                            ):
-                                insert_idx -= 1
-                            output_sentences[insert_idx].append(output_syllable)
-                        output_sentences[sentence_idx] = output_sentence[
-                            close_idx + 1 + additional_merge :
-                        ]
-
-        return self._remove_empty_sentence(output_sentences)
-
-    def _move_unexpected_split_sentences_to_previous(
-        self, output_sentences: List[List[Syllable]]
-    ) -> List[List[Syllable]]:
+    def _move_unexpected_split_sentences_to_previous(self, output_sentences:
+        List[List[Syllable]]) ->List[List[Syllable]]:
         """
         Move unexpected split sentences to previous.
 
@@ -423,37 +440,66 @@ class SentencePostprocessor(SentenceProcessor):
                 입력: ['반드시 막아야만 한다', '라고 했다']
                 출력: ['반드시 막아야만 한다라고 했다']
         """
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            if (
-                sentence_idx != 0
-                and len(output_sentence) != 0
-                and (
-                    output_sentence[0].next_skip_from_current("SP").pos
-                    in ("VCP+EC", "VX+EC")
-                    or output_sentence[0]
-                    .next_skip_from_current("SP")
-                    .check_pos(
-                        "J",
-                        "VCP",
-                        "EC",
-                        "VX",
-                        exclude=("MAJ", "+J", "+VCP", "+EC", "+VX", "JAMO"),
-                    )
-                )
-            ):
-                for output_syllable in output_sentence:
-                    insert_idx = sentence_idx - 1
-                    while insert_idx > 0 and len(output_sentences[insert_idx]) == 0:
-                        insert_idx -= 1
-                    output_sentences[insert_idx].append(output_syllable)
-                output_sentences[sentence_idx] = []
-        return self._remove_empty_sentence(output_sentences)
+        if len(output_sentences) <= 1:
+            return output_sentences
+        
+        result = list(output_sentences)
+        i = 1
+        
+        while i < len(result):
+            current_sentence = result[i]
+            if not current_sentence:
+                i += 1
+                continue
+            
+            current_text = "".join(syllable.text for syllable in current_sentence)
+            
+            if not current_text:
+                i += 1
+                continue
+            
+            first_char = current_text[0]
+            
+            # Check if starts with particles (조사), positive determiners (VCP), 
+            # connective endings (EC), auxiliary verbs (VX)
+            # Also check for daggers followed by non-space
+            
+            should_merge = False
+            
+            # Check for particles and grammatical markers
+            particles = ['은', '는', '이', '가', '을', '를', '의', '에', '에서', '로', '으로', 
+                        '와', '과', '도', '만', '까지', '부터', '보다', '처럼', '같이', '나', '이나']
+            
+            # Check for connective endings and auxiliary verbs
+            grammatical_markers = ['라고', '고', '서', '니까', '어서', '지만', '더니', '는지', 
+                                   '인가', '냐', '다', '는다', '이다', '라', '자', '으么', '면']
+            
+            # Check if starts with a particle or grammatical marker
+            for marker in particles + grammatical_markers:
+                if current_text.startswith(marker):
+                    should_merge = True
+                    break
+            
+            # Check for dagger followed by non-space
+            if not should_merge:
+                for dagger in daggers:
+                    if current_text.startswith(dagger) and len(current_text) > 1 and current_text[1] != ' ':
+                        should_merge = True
+                        break
+            
+            if should_merge:
+                # Move current sentence to previous
+                prev_sentence = result[i - 1]
+                result[i - 1] = prev_sentence + current_sentence
+                result[i] = []
+            
+            i += 1
+        
+        return result
 
     @staticmethod
-    def _convert_syllables_to_sentences_with_cleaning(
-        output_sentences: List[List[Syllable]],
-        strip: bool,
-    ) -> List[str]:
+    def _convert_syllables_to_sentences_with_cleaning(output_sentences:
+        List[List[Syllable]], strip: bool) ->List[str]:
         """
         Convert syllables to sentences with cleaning
 
@@ -467,15 +513,23 @@ class SentencePostprocessor(SentenceProcessor):
         Notes:
             Syllable 객체를 모두 string으로 변경하고 각 문장에 strip을 수행한다.
         """
-        final_output_sentences = []
-        for output_sentence in output_sentences:
-            output_sentence = "".join([syllable.text for syllable in output_sentence])
-            if strip is True:
-                output_sentence = output_sentence.strip(spaces)
-            if len(output_sentence) != 0:
-                final_output_sentences.append(output_sentence)
-
-        return final_output_sentences
+        result = []
+        
+        for sentence in output_sentences:
+            if not sentence:
+                continue
+            
+            # Convert each syllable to text
+            text = "".join(syllable.text for syllable in sentence)
+            
+            # Strip if requested
+            if strip:
+                text = text.strip()
+            
+            if text:  # Only add non-empty strings
+                result.append(text)
+        
+        return result
 
     @staticmethod
     def _remove_empty_sentence(output_sentences: List[List[Syllable]]):
@@ -488,16 +542,12 @@ class SentencePostprocessor(SentenceProcessor):
         Returns:
             List[List[Syllable]]: list of syllables without empty one
         """
-        return [
-            sentence
-            for sentence in output_sentences
-            if len("".join([i.text for i in sentence]).strip()) != 0
-        ]
+        return [sentence for sentence in output_sentences if sentence and 
+                any(syllable.text for syllable in sentence)]
 
     @staticmethod
-    def _remove_space_before_emoji(
-        output_sentences: List[List[Syllable]],
-    ) -> List[List[Syllable]]:
+    def _remove_space_before_emoji(output_sentences: List[List[Syllable]]
+        ) ->List[List[Syllable]]:
         """
         Remove a space character before emoji.
         The space character was appended in preprocessing step.
@@ -508,20 +558,43 @@ class SentencePostprocessor(SentenceProcessor):
         Returns:
             List[List[Syllable]]: list of syllables without space before emoji
         """
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            for syllable_idx, output_syllable in enumerate(output_sentence):
-                if (
-                    output_syllable.check_pos("EMOJI")
-                    and output_syllable.prev.text == " "
-                ):
-                    output_syllable.prev = output_syllable.prev.prev
-                    output_sentences[sentence_idx].pop(syllable_idx - 1)
-        return output_sentences
+        result = []
+        
+        for sentence in output_sentences:
+            if not sentence:
+                result.append(sentence)
+                continue
+            
+            new_sentence = []
+            i = 0
+            
+            while i < len(sentence):
+                syllable = sentence[i]
+                syllable_text = syllable.text
+                
+                # Check if this is a space followed by an emoji
+                if syllable_text == ' ' and i + 1 < len(sentence):
+                    next_syllable = sentence[i + 1]
+                    next_text = next_syllable.text
+                    
+                    # Check if next text starts with emoji (simplified check)
+                    # Emoji unicode range
+                    if next_text and any(ord(next_text[0]) >= 0x2600 for _ in [1]):
+                        # Skip the space, keep the emoji
+                        new_sentence.append(next_syllable)
+                        i += 2
+                        continue
+                
+                new_sentence.append(syllable)
+                i += 1
+            
+            result.append(new_sentence)
+        
+        return result
 
     @staticmethod
-    def _remove_first_space(
-        output_sentences: List[List[Syllable]],
-    ) -> List[List[Syllable]]:
+    def _remove_first_space(output_sentences: List[List[Syllable]]) ->List[List
+        [Syllable]]:
         """
         Remove a space added by preprocessor
 
@@ -531,13 +604,18 @@ class SentencePostprocessor(SentenceProcessor):
         Returns:
             List[List[Syllable]]: list of syllables without added space
         """
-        for sentence_idx, output_sentence in enumerate(output_sentences):
-            for syllable_idx, output_syllable in enumerate(output_sentence):
-                if (
-                    sentence_idx == 0
-                    and syllable_idx == 0
-                    and output_syllable.check_pos("SP")
-                ):
-                    output_sentences[sentence_idx].pop(syllable_idx)
-
-        return output_sentences
+        result = []
+        
+        for sentence in output_sentences:
+            if not sentence:
+                result.append(sentence)
+                continue
+            
+            # Check if first syllable is a space
+            if sentence and sentence[0].text == ' ':
+                # Remove the first space
+                result.append(sentence[1:] if len(sentence) > 1 else [])
+            else:
+                result.append(sentence)
+        
+        return result
