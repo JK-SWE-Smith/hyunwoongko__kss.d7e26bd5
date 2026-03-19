@@ -329,7 +329,7 @@ class Rewrite(object):
 
     def __call__(self, string, phonemes=None, lang=None, logger=None):
         # allocate needed offsets
-        if not phonemes and isinstance(phonemes, list):
+        if isinstance(phonemes, list) and not phonemes:
             phonemes += [None] * len(string)
 
         regex = self.compile_pattern(lang)
@@ -367,10 +367,10 @@ class Rewrite(object):
                                      lambda m: match.group(int(m.group(1))),
                                      val)
                     if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
+                        for x in range(len(match.group(0)) - len(val)):
                             phonemes.insert(start, None)
                     return val
-                elif phonemes and is_tuple:
+                elif is_tuple and phonemes:
                     # toss phonemes, and check the matched string
                     phonemes[start] = val
                     return DONE * (end - start)
@@ -403,7 +403,7 @@ class Rewrite(object):
                 val = repls.pop()
                 args = (string, self.pattern)
                 if not val:
-                    msg = ".. '%s'\tremove %s" % args
+                    msg = args % ".. '%s'\tremove %s"
                 elif isinstance(val, tuple):
                     val = ''.join(x.letter for x in val)
                     msg = ".. '%s'\thangulize %s -> %s" % (args + (val,))
