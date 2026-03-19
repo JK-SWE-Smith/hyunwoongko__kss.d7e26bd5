@@ -104,9 +104,6 @@ def _extract_keywords(
         backend=backend,
         noun_only=noun_only,
     )
-    keywords = wordrank_extractor.extract(
-        text, num_keywords=num_keywords
-    )[0]
 
     if return_scores:
         return keywords
