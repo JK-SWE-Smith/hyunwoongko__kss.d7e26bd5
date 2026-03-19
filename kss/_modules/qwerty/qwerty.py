@@ -112,7 +112,7 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         group = []
         for i in range(len(arr)):
             h = HANGUL[arr[i]]
-            if i == 0 or is_vowel(last(group)[0]) != is_vowel(h):
+            if is_vowel(last(group)[0]) != is_vowel(h) or i == 0:
                 group.append([])
             last(group).append(h)
 
