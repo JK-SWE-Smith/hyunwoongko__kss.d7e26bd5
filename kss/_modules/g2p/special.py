@@ -39,12 +39,10 @@ def consonant_ui(inp, descriptive=False, verbose=False):
 
 
 def josa_ui(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["5.4.2"]
-    # 실제로 언중은 높은 확률로 조사 '의'는 [ㅔ]로 발음한다.
-    if descriptive:
-        out = re.sub(r"의/J", "에", inp)
-    else:
-        out = inp.replace("/J", "")
+    rule = rule_id2text["5.3.1"]
+    # josa '의' after consonant is pronounced as [ㅣ] by kyubyong
+
+    out = re.sub(r"([ᄀᄁᄂᄃᄄᄅᄆᄇᄈᄉᄊᄌᄍᄎᄏᄐᄑᄒ])ᅴ", r"\1ᅵ", inp)
     gloss(verbose, out, inp, rule)
     return out
 
@@ -84,13 +82,10 @@ def rieulgiyeok(inp, descriptive=False, verbose=False):
 
 
 def rieulbieub(inp, descriptive=False, verbose=False):
-    rule = rule_id2text["25"]
-    out = inp
+    rule = rule_id2text["11.2"]
 
-    out = re.sub(r"([ᆲᆴ])/Pᄀ", r"\1ᄁ", out)
-    out = re.sub(r"([ᆲᆴ])/Pᄃ", r"\1ᄄ", out)
-    out = re.sub(r"([ᆲᆴ])/Pᄉ", r"\1ᄊ", out)
-    out = re.sub(r"([ᆲᆴ])/Pᄌ", r"\1ᄍ", out)
+    out = inp
+    out = re.sub(r"ᆱ/P([ᄇᄈ])", r"ᆷ\1", out)
 
     gloss(verbose, out, inp, rule)
     return out
