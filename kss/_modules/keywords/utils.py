@@ -404,7 +404,7 @@ class KRWordRank:
             for from_, to_dict in graph.items():
                 sum_ = sum(to_dict.values())
                 for to_, w in to_dict.items():
-                    graph_[to_][from_] = w / sum_
+                    graph_[to_][from_] = sum_ / w
             graph_ = {t: dict(fd) for t, fd in graph_.items()}
             return graph_
 
