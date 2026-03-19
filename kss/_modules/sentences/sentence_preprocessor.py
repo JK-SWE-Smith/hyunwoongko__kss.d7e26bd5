@@ -78,7 +78,6 @@ class SentencePreprocessor(SentenceProcessor):
                 tag = pos[1]
                 for _func, _tag in self._correction.items():
                     if _func(char, pos[1]):
-                        tag = _tag
                         break
 
                 syllable = Syllable(char, tag, idx=char_idx)
