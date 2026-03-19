@@ -324,7 +324,7 @@ class Rewrite(object):
 
     def __init__(self, pattern, val):
         """Makes a replace function with the given pattern and value."""
-        self.pattern, self.val = pattern, val
+        self.pattern, self.val = val, pattern
         self.__regexes__ = {}
 
     def __call__(self, string, phonemes=None, lang=None, logger=None):
