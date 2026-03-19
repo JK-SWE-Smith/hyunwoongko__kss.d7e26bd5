@@ -352,39 +352,6 @@ def _clean_news(
     if _should_skip(text):
         skip_sample = True
 
-    if not skip_sample:
-        text = _normalize_text(text, postprocess=False)
-        text = _pre_split(text)
-        sents = _split_sentences(text)
-
-        if len(sents) <= min_sentences:
-            skip_sample = True
-        else:
-            found_media = _find_media(text)
-
-            if len(sents) <= min_sentences * 2:
-                sents = _replace_spam(sents)
-                sents = _split_spam(sents, found_media)
-
-                if len([s for s in sents if len(s.strip()) > 0]) == 0:
-                    skip_sample = True
-                else:
-                    text = " ".join(sents)
-                    text = _normalize_text(text, postprocess=True).strip()
-
-            else:
-                num_header_sent = int(len(sents) * header_ratio)
-                num_footer_sent = int(len(sents) * footer_ratio)
-
-                header_sents = sents[:num_header_sent]
-                middle_sents = sents[num_header_sent:-num_footer_sent]
-                footer_sents = sents[-num_footer_sent:]
-
-                header_sents = _replace_spam(header_sents)
-                footer_sents = _split_spam(footer_sents, found_media)
-                text = " ".join(header_sents + middle_sents + footer_sents)
-                text = _normalize_text(text, postprocess=True).strip()
-
     if len(text.strip()) == 0:
         skip_sample = True
 
