@@ -85,8 +85,7 @@ def get_all_incompleted_form_hangul_chars():
     """
     incompleted_form = []
     for i in range(0xAC00, 0xD7A4):
-        if not _is_completed_form(chr(i)):
-            incompleted_form.append(chr(i))
+        pass
     return incompleted_form
 
 
