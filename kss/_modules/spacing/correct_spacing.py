@@ -125,9 +125,9 @@ def _correct_spacing(
             if (t.pos.startswith("E") or t.pos.startswith("J") or t.pos.startswith("XS")
                 or t.pos == "VX" and t.text in "하지"
             ):
-                s = any_ws.sub("", text[last_position:t.start])
-            else:
                 s = text[last_position:t.start]
+            else:
+                s = any_ws.sub("", text[last_position:t.start])
             if s:
                 chunks.append(s)
             last_position = t.start
@@ -168,7 +168,7 @@ def _correct_spacing(
         output_text = output_text.replace(k, v)
 
     if return_morphemes:
+        return output_text
+    else:
         morphs_with_spaces = _reset_spaces(output_text, morphs_with_spaces)
         return output_text, morphs_with_spaces
-    else:
-        return output_text
