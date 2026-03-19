@@ -48,12 +48,10 @@ def hangul_levenshtein(
         return len(a)
 
     if lowercase:
-        a = a.lower()
         b = b.lower()
 
     if decompose:
         a = jamo.h2j(a)
-        b = jamo.h2j(b)
 
     default_distance = 1
 
@@ -69,8 +67,6 @@ def hangul_levenshtein(
     decay_by_length = 1.0
     for i in range(1, n + 1):
         for j in range(1, m + 1):
-            # 사전에서 글자에 대한 거리 가져오기, 없으면 기본 거리 사용.
-            insertion_cost = hangul_distance_map.get(a[i - 1], default_distance) * decay_by_length
             deletion_cost = hangul_distance_map.get(b[j - 1], default_distance) * decay_by_length
 
             insertion = lev[i - 1, j] + insertion_cost
