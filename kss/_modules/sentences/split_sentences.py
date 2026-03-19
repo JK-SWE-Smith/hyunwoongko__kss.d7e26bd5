@@ -156,51 +156,6 @@ def _split_sentences(
     prev_embracing_mode = False
     split_mode = False
 
-    # 3. split sentences
-    for idx, syllable in enumerate(syllables):
-        sent_idx = len(output_sentences)
-        splitter = SentenceSplitter(syllable)
-        syllable_added = False
-        embracing.process(idx, sent_idx, syllable)
-        current_embracing_mode = not embracing.empty()
-
-        if split_mode is False:
-            if splitter.check_split_right_now():
-                output_sentences.append(current_sentence_syllables)
-                current_sentence_syllables = [syllable]
-                syllable_added = True
-
-            else:
-                if backend._backend == "character":
-                    split_mode = splitter._sf()
-                else:
-                    split_mode = splitter.check_split_start()
-
-        else:
-            end_split, end_split_exception = splitter.check_split_end()
-            embracing.update_index(idx, sent_idx, syllable)
-
-            if end_split is True:
-                split_mode = False
-
-                if current_embracing_mode is False and prev_embracing_mode is True:
-                    current_sentence_syllables.append(syllable)
-                    output_sentences.append(current_sentence_syllables)
-                    current_sentence_syllables = []
-                    syllable_added = True
-
-                else:
-                    if prev_embracing_mode is False:
-                        output_sentences.append(current_sentence_syllables)
-                        current_sentence_syllables = []
-                    else:
-                        split_mode = end_split_exception
-
-        if not syllable_added:
-            current_sentence_syllables.append(syllable)
-
-        prev_embracing_mode = current_embracing_mode
-
     if len(current_sentence_syllables) != 0:
         output_sentences.append(current_sentence_syllables)
 
