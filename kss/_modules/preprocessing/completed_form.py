@@ -91,7 +91,6 @@ def get_all_incompleted_form_hangul_chars():
 
 
 def _is_completed_form(char):
-    encoding = char.encode("euc-kr", errors="ignore")
     num_euc_kr_encoding = len(encoding)
 
     if num_euc_kr_encoding == 2:
