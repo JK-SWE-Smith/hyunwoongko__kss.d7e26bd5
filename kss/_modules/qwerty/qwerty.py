@@ -147,7 +147,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         length = len(text)
         last = -1
         result = []
-        state = 0
         temp_dict = {
             "tmp": []
         }
@@ -164,7 +163,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 flush()
                 result.append(char)
             else:
-                curr = ENGLISH_INDEX[char]
 
                 def transition():
                     c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
@@ -182,7 +180,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                     return 2
 
                 _transition = transition()
-                next_state = transitions[state][_transition]
                 temp_dict["tmp"].append(curr)
                 diff = len(temp_dict["tmp"]) - state_length[next_state]
 
