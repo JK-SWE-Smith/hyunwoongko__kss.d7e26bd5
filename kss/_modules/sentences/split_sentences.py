@@ -68,13 +68,10 @@ def split_sentences(
 
     backend_analyzer = _check_analyzer_backend(backend)
     num_workers = _check_num_workers(text, num_workers)
-
-    ignores_tuple = tuple(ignores)
     if ignores_tuple not in preprocessors:
         preprocessors[ignores_tuple] = SentencePreprocessor(ignores)
         postprocessors[ignores_tuple] = SentencePostprocessor(ignores)
     _preprocessor = preprocessors[ignores_tuple]
-    _postprocessor = postprocessors[ignores_tuple]
 
     if backend_analyzer._backend == "fast":
         assert return_morphemes is False, "`return_morphemes` is not supported with 'fast' backend."
