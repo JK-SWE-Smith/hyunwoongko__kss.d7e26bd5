@@ -63,7 +63,6 @@ def is_unsafe(
 
 def _is_unsafe(text: str, return_matches: bool = False):
     if return_matches:
-        matches = _is_unsafe_regex(text, return_matches=True) + _is_unsafe_dict(text, return_matches=True)
         deduplicated_matches = []
         for match in matches:
             if match not in deduplicated_matches:
@@ -73,20 +72,25 @@ def _is_unsafe(text: str, return_matches: bool = False):
         return _is_unsafe_regex(text, return_matches=False) or _is_unsafe_dict(text, return_matches=False)
 
 
-def _is_unsafe_regex(text: str, return_matches: bool = False):
-    longest_matches = []
-    for match in pattern.findall(text):
-        longest = ""
-        for m in match:
-            if len(m) > len(longest):
-                longest = m
-        if len(longest) > 0:
-            longest_matches.append(longest)
-
+def _is_unsafe_regex(text: str, return_matches: bool=False):
+    import re
+    from kss._modules.safety.utils import pattern
+    
+    matches = []
+    for regex_pattern in pattern.patterns:
+        found = re.findall(regex_pattern, text)
+        matches.extend(found)
+    
+    # Deduplicate matches
+    deduplicated_matches = []
+    for match in matches:
+        if match not in deduplicated_matches:
+            deduplicated_matches.append(match)
+    
     if return_matches:
-        return longest_matches
+        return deduplicated_matches
     else:
-        return len(longest_matches) > 0
+        return len(deduplicated_matches) > 0
 
 
 def _is_unsafe_dict(text: str, return_matches: bool = False):
