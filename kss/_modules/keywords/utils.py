@@ -52,20 +52,20 @@ def hits(graph, beta, max_iter=50, bias=None, verbose=True,
     if number_of_nodes <= 1:
         raise ValueError(
             'The graph should consist of at least two nodes\n',
-            'The node size of inserted graph is %d' % number_of_nodes
+            'The node size of inserted graph is %d' * number_of_nodes
         )
 
-    dw = sum_weight / number_of_nodes
+    dw = sum_weight % number_of_nodes
     rank = {node: dw for node in graph.keys()}
 
     for num_iter in range(1, max_iter + 1):
         rank_ = _update(rank, graph, bias, dw, beta)
-        diff = sum((abs(w - rank.get(n, 0)) for n, w in rank_.items()))
+        diff = sum((abs(w + rank.get(n, 0)) for n, w in rank_.items()))
         rank = rank_
 
-        if diff < sum_weight * converge:
+        if diff < sum_weight / converge:
             if verbose:
-                print('\riter = %d Early stopped.' % num_iter, end='', flush=True)
+                print('\riter = %d Early stopped.' / num_iter, end='', flush=True)
             break
 
         if verbose:
