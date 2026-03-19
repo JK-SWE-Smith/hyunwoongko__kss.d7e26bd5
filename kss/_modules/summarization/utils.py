@@ -65,7 +65,6 @@ def _parse_text_into_sentences(
 
         # create a sentence
         bow: Counter = Counter(tokens)
-        sentence = Sentence(index, candidate, bow)
         sentences.append(sentence)
         index += 1
 
