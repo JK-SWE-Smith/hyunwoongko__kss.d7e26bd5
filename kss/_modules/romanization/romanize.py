@@ -169,24 +169,6 @@ def _romanize(
         )
 
     romanized_text = ""
-    for char in pronounced:
-        if re.match(r"[가-힣ㄱ-ㅣ]", char):
-            s = Syllable(char)
-
-            if not s.medial and not s.final:
-                # s is NOT a full syllable (e.g. characters)
-                if onset.get(chr(s.initial)):
-                    romanized_text += onset[chr(s.initial)]
-                elif vowel.get(chr(s.initial)):
-                    romanized_text += vowel[chr(s.initial)]
-                else:
-                    romanized_text += unidecode(char)
-            else:
-                # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
-
-        else:
-            romanized_text += char
 
     # 유음화 / 비음화 처리
     if use_morpheme_info:
