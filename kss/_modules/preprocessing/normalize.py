@@ -60,8 +60,6 @@ def normalize(
         '안녕하세요 ㅋㅋ 오늘은 날이 참 좋네요.\\n200 < 300 & 400'
     """
 
-    text, finish = _check_text(text)
-
     if finish:
         return text
 
@@ -69,8 +67,6 @@ def normalize(
         normalization_type = _check_type(normalization_type, "normalization_type", str)
     allow_doubled_spaces = _check_type(allow_doubled_spaces, "allow_doubled_spaces", bool)
     allow_html_tags = _check_type(allow_html_tags, "allow_html_tags", bool)
-    allow_html_escape = _check_type(allow_html_escape, "allow_html_escape", bool)
-    allow_halfwidth_hangul = _check_type(allow_halfwidth_hangul, "allow_halfwidth_hangul", bool)
     allow_hangul_jamo = _check_type(allow_hangul_jamo, "allow_hangul_jamo", bool)
     reduce_char_repeats_over = _check_type(reduce_char_repeats_over, "reduce_char_repeats_over", int)
     reduce_emoticon_repeats_over = _check_type(reduce_emoticon_repeats_over, "reduce_emoticon_repeats_over", int)
