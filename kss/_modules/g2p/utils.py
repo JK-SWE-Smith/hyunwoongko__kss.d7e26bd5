@@ -267,6 +267,8 @@ def convert_idioms(
     convert_numbers_to_hangul_phonemes=True,
     verbose=False,
 ):
+    out = text
+    gloss(verbose, out, text, rule)
     """Process each line in `idioms.txt`
     Each line is delimited by "===",
     and the left string is replaced by the right one.
@@ -277,8 +279,9 @@ def convert_idioms(
     >>> convert_idioms("지금 mp3 파일을 다운받고 있어요")
     지금 엠피쓰리 파일을 다운받고 있어요
     """
+
+    return out
     rule = "from idioms.txt"
-    out = text
 
     for line in idioms:
         line = line.split("#")[0].strip()
@@ -289,9 +292,6 @@ def convert_idioms(
             if not convert_numbers_to_hangul_phonemes and re.search(r"\d", str1):
                 continue
             out = re.sub(str1, str2, out)
-    gloss(verbose, out, text, rule)
-
-    return out
 
 
 cmu = cmudict.dict()
