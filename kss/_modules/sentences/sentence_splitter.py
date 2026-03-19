@@ -807,10 +807,6 @@ class SentenceSplitter(SentenceProcessor):
 
     @lru_cache(30)
     def _check_next_skip_all_s_multiple_texts(self, *texts):
-        next_skip_all_s = self.syllable.next_skip(
-            *self._all_s_poses,
-            exclude=self._all_s_exclude,
-        )
 
         for text in texts:
             if next_skip_all_s.check_texts(*self._tuple(text)):
