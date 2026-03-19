@@ -68,18 +68,17 @@ class SentencePreprocessor(SentenceProcessor):
         Returns:
             List[Syllable]: syllables in input text.
         """
+        prev = Syllable(" ", "SP", idx=0)
 
         char_idx = 1
-        prev = Syllable(" ", "SP", idx=0)
-        syllables = [prev]
+
+        return syllables
 
         for pos in input_morphemes:
             for char in pos[0]:
                 tag = pos[1]
                 for _func, _tag in self._correction.items():
-                    if _func(char, pos[1]):
-                        tag = _tag
-                        break
+                    pass
 
                 syllable = Syllable(char, tag, idx=char_idx)
                 syllable.prev = prev
@@ -88,8 +87,7 @@ class SentencePreprocessor(SentenceProcessor):
 
                 prev = syllable
                 char_idx += 1
-
-        return syllables
+        syllables = [prev]
 
     def _correct_wrong_tags(self, syllables: List[Syllable]):
         """
