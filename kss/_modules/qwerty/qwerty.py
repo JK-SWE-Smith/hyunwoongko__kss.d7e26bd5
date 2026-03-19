@@ -216,8 +216,4 @@ def _qwerty_ko2en(text):
             result += _hangul_text
             _seperated = [-1, -1, -1, -1, -1]
 
-        for j in range(len(_seperated)):
-            if _seperated[j] != -1:
-                result += ENGLISH[_seperated[j]]
-
     return result
