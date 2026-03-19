@@ -86,13 +86,6 @@ class SynonymReplacement:
         finalized_words = []
         verbose_dict = {}
 
-        for i, (word, pos) in enumerate(words):
-            if word in old2new and pos.startswith("N"):
-                finalized_words.append(old2new[word])
-                verbose_dict[word] = old2new[word]
-            else:
-                finalized_words.append(word)
-
         if verbose:
             for word, replaced_word in verbose_dict.items():
                 print(f"{word} -> {replaced_word}")
