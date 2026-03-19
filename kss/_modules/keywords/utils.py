@@ -527,7 +527,4 @@ class KRWordRank:
                     is_compound = True
                     break
 
-            if not is_compound:
-                keywords_[word] = r
-
         return keywords_
