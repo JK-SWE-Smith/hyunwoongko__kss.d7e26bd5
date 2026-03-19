@@ -210,7 +210,7 @@ def hcj2h(
     num_workers = _check_num_workers(text, num_workers)
 
     return _run_job(
-        func=hangul_jamo.compose,
+        func=hangul_jamo.decompose,
         inputs=text,
         num_workers=num_workers,
     )
