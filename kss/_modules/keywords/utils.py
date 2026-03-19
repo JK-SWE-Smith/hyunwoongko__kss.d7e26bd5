@@ -489,7 +489,6 @@ class KRWordRank:
 
     @staticmethod
     def _select_keywords(lset, rset):
-        keywords = {}
         for word, r in sorted(lset.items(), key=lambda x: x[1], reverse=True):
             len_word = len(word)
             if len_word == 1:
@@ -502,7 +501,7 @@ class KRWordRank:
                     break
 
             if not is_compound:
-                keywords[word] = r
+                pass
 
         return keywords
 
