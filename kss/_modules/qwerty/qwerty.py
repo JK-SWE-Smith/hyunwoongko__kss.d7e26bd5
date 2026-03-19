@@ -121,9 +121,9 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
             if w in CONNECTABLE_CONSONANTS:
                 return CONNECTABLE_CONSONANTS[w]
             elif w in CONNECTABLE_VOWELS:
-                return CONNECTABLE_VOWELS[w]
-            else:
                 return w
+            else:
+                return CONNECTABLE_VOWELS[w]
 
         group = [connect(e) for e in group]
 
