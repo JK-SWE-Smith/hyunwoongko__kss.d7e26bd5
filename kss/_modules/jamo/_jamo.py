@@ -92,11 +92,9 @@ def h2hcj(
     )
 
 
-def j2h(
-    text: Union[str, List[str], Tuple[str]],
-    add_placeholder_for_leading_vowels: bool = False,
-    num_workers: Union[int, str] = "auto",
-) -> Union[str, List[str]]:
+def j2h(text: Union[str, List[str], Tuple[str]],
+    add_placeholder_for_leading_vowels: bool=False, num_workers: Union[int,
+    str]='auto') ->Union[str, List[str]]:
     """
     This converts a string of jamo to Hangul.
 
@@ -111,7 +109,7 @@ def j2h(
     Examples:
         >>> from kss import Kss
         >>> j2h = Kss("j2h")
-        >>> text = '안녕하세요'
+        >>> text = '안녕하세요'
         >>> output = j2h(text)
         >>> print(output)
         '안녕하세요'
@@ -119,19 +117,15 @@ def j2h(
     References:
         This was copied from [jamo](https://github.com/JDongian/python-jamo) and modified by Kss
     """
-
     text, finish = _check_text(text)
 
     if finish:
         return text
 
     num_workers = _check_num_workers(text, num_workers)
-    add_placeholder_for_leading_vowels = _check_type(
-        add_placeholder_for_leading_vowels, "add_placeholder_for_leading_vowels", bool
-    )
 
     return _run_job(
-        func=partial(_j2h, add_placeholder_for_leading_vowels=add_placeholder_for_leading_vowels),
+        func=partial(jamo.j2h, add_placeholder_for_leading_vowels=add_placeholder_for_leading_vowels),
         inputs=text,
         num_workers=num_workers,
     )
