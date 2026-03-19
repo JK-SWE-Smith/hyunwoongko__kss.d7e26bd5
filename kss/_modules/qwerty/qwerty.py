@@ -91,19 +91,6 @@ def _qwerty(text, src, tgt):
 
 def _qwerty_en2ko(text, allow_double_consonant=True):
     state_length = [0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5]
-    transitions = [
-        [1, 1, 2, 2],  # 0, EMPTY
-        [3, 1, 4, 4],  # 1, 자
-        [1, 1, 5, 2],  # 2, 모
-        [3, 1, 4, -1],  # 3, 자자
-        [6, 1, 7, 2],  # 4, 자모
-        [1, 1, 2, 2],  # 5, 모모
-        [9, 1, 4, 4],  # 6, 자모자
-        [9, 1, 2, 2],  # 7, 자모모
-        [1, 1, 4, 4],  # 8, 자모자자
-        [10, 1, 4, 4],  # 9, 자모모자
-        [1, 1, 4, 4],  # 10, 자모모자자
-    ]
 
     def last(_list):
         return _list[len(_list) - 1]
@@ -111,7 +98,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
     def combine(arr):
         group = []
         for i in range(len(arr)):
-            h = HANGUL[arr[i]]
             if i == 0 or is_vowel(last(group)[0]) != is_vowel(h):
                 group.append([])
             last(group).append(h)
@@ -147,10 +133,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         length = len(text)
         last = -1
         result = []
-        state = 0
-        temp_dict = {
-            "tmp": []
-        }
 
         def flush():
             if len(temp_dict["tmp"]) > 0:
@@ -158,16 +140,13 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
             temp_dict["tmp"] = []
 
         for i in range(length):
-            char = text[i]
             if char not in ENGLISH_INDEX:
                 state = 0
                 flush()
                 result.append(char)
             else:
-                curr = ENGLISH_INDEX[char]
 
                 def transition():
-                    c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
                     last_is_vowel = is_vowel(HANGUL[last])
                     curr_is_vowel = is_vowel(HANGUL[curr])
                     if not curr_is_vowel:
