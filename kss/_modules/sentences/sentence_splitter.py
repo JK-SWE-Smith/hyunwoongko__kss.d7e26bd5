@@ -232,7 +232,7 @@ class SentenceSplitter(SentenceProcessor):
 
         return available
 
-    def _ef(self) -> bool:
+    def _ef(self) ->bool:
         """
         Check whether the given syllable is split end point or not.
 
@@ -250,32 +250,30 @@ class SentenceSplitter(SentenceProcessor):
                 4. 현재 문자 바로 이전 문자가 공백(SP)이고 그 이전 문자가 보조용언(VX)이면 분할하지 않는다.
                 5. 현재 문자 뒤로 등장하는 한글 문자열이 몇가지 분할하지 않아야 하는 경우에 속하면 분할하지 않는다.
         """
-
         available = False
 
         # 종결어미 분할 규칙
-        if self._check_pos("EF", exclude="+J") and not self._check_next_skip_sp_pos(
-            "EF"
-        ):
+        if self._check_pos("EF", exclude="+J"):
             # 예외 1
             available = not self._check_non_doubled_comma()
 
             # 예외 2
-            available = available and not (
-                self._check_next_skip_sp_pos(
-                    ("EC", "J", "VX"),
-                    exclude=("MAJ", "EMOJI", "JAMO", "+VX", "+EC", "+J", "VX+"),
-                )
+            available = available and not self._check_next_skip_sp_pos(
+                ("EC", "J", "VX"),
+                exclude=("MAJ", "JAMO", "EMOJI", "+J"),
             )
 
             # 예외 3
-            if available and self._check_prev_pos("NP+VCP+EF"):
-                available = self._check_next_pos("SF")
+            available = available and not (
+                self._check_prev_skip_sp_pos("VCP")
+                and self._check_prev_skip_sp_pos("NP")
+                and not self._check_next_skip_sp_pos("SF")
+            )
 
             # 예외 4
             available = available and not (
                 self._check_prev_text(" ")
-                and self.syllable.prev.check_pos("VX", exclude="VX+")
+                and self._check_prev_skip_sp_pos("VX")
             )
 
             # 예외 5
@@ -807,10 +805,6 @@ class SentenceSplitter(SentenceProcessor):
 
     @lru_cache(30)
     def _check_next_skip_all_s_multiple_texts(self, *texts):
-        next_skip_all_s = self.syllable.next_skip(
-            *self._all_s_poses,
-            exclude=self._all_s_exclude,
-        )
 
         for text in texts:
             if next_skip_all_s.check_texts(*self._tuple(text)):
