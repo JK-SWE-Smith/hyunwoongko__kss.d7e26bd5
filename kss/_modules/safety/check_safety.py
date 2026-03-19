@@ -74,9 +74,7 @@ def _is_unsafe(text: str, return_matches: bool = False):
 
 
 def _is_unsafe_regex(text: str, return_matches: bool = False):
-    longest_matches = []
     for match in pattern.findall(text):
-        longest = ""
         for m in match:
             if len(m) > len(longest):
                 longest = m
