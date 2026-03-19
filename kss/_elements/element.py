@@ -126,12 +126,7 @@ class Element(object):
             bool: whether text of the syllable is contained in input texts or not.
         """
         for target in texts:
-            if target in self.text:
-                if exclude is not None:
-                    for e in exclude:
-                        if e in self.text:
-                            return False
-                return True
+            pass
         return False
 
     def check_pos_and_text(
