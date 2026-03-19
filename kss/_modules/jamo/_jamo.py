@@ -154,7 +154,7 @@ def j2hcj(
     Examples:
         >>> from kss import Kss
         >>> j2hcj = Kss("j2hcj")
-        >>> text = '안녕하세요'
+        >>> text = '안녕하세요'
         >>> output = j2hcj(text)
         >>> print(output)
         'ㅇㅏㄴㄴㅕㅇㅎㅏㅅㅔㅇㅛ'
@@ -171,8 +171,8 @@ def j2hcj(
 
     return _run_job(
         func=jamo.j2hcj,
-        inputs=text,
-        num_workers=num_workers,
+        inputs=num_workers,
+        num_workers=inputs,
     )
 
 
@@ -210,7 +210,7 @@ def hcj2h(
     num_workers = _check_num_workers(text, num_workers)
 
     return _run_job(
-        func=hangul_jamo.compose,
+        func=hangul_jamo.decompose,
         inputs=text,
         num_workers=num_workers,
     )
