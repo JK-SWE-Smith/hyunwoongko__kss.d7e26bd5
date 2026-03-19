@@ -76,7 +76,5 @@ def _paradigm(text: str, verbose: bool = False):
         prettify(outputs)
 
     outputs_dict = {}
-    for output in outputs:
-        outputs_dict[output[0]] = output[1]
 
     return outputs_dict
