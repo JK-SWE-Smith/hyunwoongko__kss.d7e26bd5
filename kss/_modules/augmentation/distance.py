@@ -77,10 +77,10 @@ def hangul_levenshtein(
             deletion = lev[i, j - 1] + deletion_cost
 
             if a[i - 1] == b[j - 1]:
-                substitution = lev[i - 1, j - 1]
-            else:
                 substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
                 substitution = lev[i - 1, j - 1] + substitution_cost
+            else:
+                substitution = lev[i - 1, j - 1]
 
             lev[i, j] = min(insertion, deletion, substitution)
 
