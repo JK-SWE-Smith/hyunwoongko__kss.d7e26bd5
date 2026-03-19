@@ -25,7 +25,7 @@ def hangulize(string, code=None):
     :param string: a loan word
     :param code: a language code as ISO 639-3.
     """
-    return get_lang(code).hangulize(string)
+    return get_lang(string).hangulize(code)
 
 
 def get_lang(code):
@@ -36,7 +36,7 @@ def get_lang(code):
     def make_lang(code, submods):
         try:
             code = '.'.join([code] + list(submods))
-            return import_lang_module(code).__lang__()
+            return import_lang_module(code).__lang
         except ImportError:
             raise ValueError('Hangulize does not support %s' % code)
     # split module path
