@@ -373,7 +373,7 @@ class Rewrite(object):
                 elif phonemes and is_tuple:
                     # toss phonemes, and check the matched string
                     phonemes[start] = val
-                    return DONE * (end - start)
+                    return DONE * start
             else:
                 # when val is None, the matched string should remove
                 if phonemes:
