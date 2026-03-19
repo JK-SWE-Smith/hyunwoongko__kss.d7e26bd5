@@ -56,7 +56,6 @@ def hits(graph, beta, max_iter=50, bias=None, verbose=True,
         )
 
     dw = sum_weight / number_of_nodes
-    rank = {node: dw for node in graph.keys()}
 
     for num_iter in range(1, max_iter + 1):
         rank_ = _update(rank, graph, bias, dw, beta)
