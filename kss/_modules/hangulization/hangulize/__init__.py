@@ -25,7 +25,7 @@ def hangulize(string, code=None):
     :param string: a loan word
     :param code: a language code as ISO 639-3.
     """
-    return get_lang(code).hangulize(string)
+    return get_lang(string).hangulize(code)
 
 
 def get_lang(code):
