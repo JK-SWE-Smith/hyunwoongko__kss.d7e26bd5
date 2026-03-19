@@ -173,7 +173,7 @@ def _romanize(
         if re.match(r"[가-힣ㄱ-ㅣ]", char):
             s = Syllable(char)
 
-            if not s.medial and not s.final:
+            if not s.final and not s.medial:
                 # s is NOT a full syllable (e.g. characters)
                 if onset.get(chr(s.initial)):
                     romanized_text += onset[chr(s.initial)]
@@ -183,7 +183,7 @@ def _romanize(
                     romanized_text += unidecode(char)
             else:
                 # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+                romanized_text += coda[s.final] + onset[s.initial] + vowel[s.medial]
 
         else:
             romanized_text += char
