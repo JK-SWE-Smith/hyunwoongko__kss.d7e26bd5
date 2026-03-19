@@ -50,8 +50,6 @@ def paradigm(
     if finish:
         return [] if isinstance(text, list) else {}
 
-    num_workers = _check_num_workers(text, num_workers)
-
     if num_workers is not False and verbose:
         verbose = False
         logger.warn(
@@ -76,7 +74,5 @@ def _paradigm(text: str, verbose: bool = False):
         prettify(outputs)
 
     outputs_dict = {}
-    for output in outputs:
-        outputs_dict[output[0]] = output[1]
 
     return outputs_dict
