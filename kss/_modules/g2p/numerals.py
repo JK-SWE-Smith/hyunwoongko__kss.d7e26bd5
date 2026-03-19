@@ -101,14 +101,7 @@ def process_num(num, sino=True):
 
 
 def convert_num(string):
-    """Convert a annotated string such that arabic numerals inside are spelled out.
-    >>> convert_num("우리 3시/B 10분/B에 만나자.")
-    우리 세시/B 십분/B에 만나자.
-    """
     global BOUND_NOUNS
-
-    # Bound Nouns
-    tokens = set(re.findall(r"([\d][\d,]*)([ㄱ-힣]+)/B", string))
     for token in tokens:
         num, bn = token
         if bn in BOUND_NOUNS:
@@ -119,8 +112,15 @@ def convert_num(string):
 
     # digit by digit for remaining digits
     digits = "0123456789"
-    names = "영일이삼사오육칠팔구"
     for d, n in zip(digits, names):
         string = string.replace(d, n)
+
+    # Bound Nouns
+    tokens = set(re.findall(r"([\d][\d,]*)([ㄱ-힣]+)/B", string))
+    """Convert a annotated string such that arabic numerals inside are spelled out.
+    >>> convert_num("우리 3시/B 10분/B에 만나자.")
+    우리 세시/B 십분/B에 만나자.
+    """
+    names = "영일이삼사오육칠팔구"
 
     return string
