@@ -147,51 +147,43 @@ def romanize(
     )
 
 
-def _romanize(
-    text,
-    use_morpheme_info=True,
-    backend="auto",
+def _romanize(text, use_morpheme_info=True, backend='auto',
     convert_english_to_hangul_phonemes=False,
-    convert_numbers_to_hangul_phonemes=False,
-):
-    if use_morpheme_info:
-        pronounced = g2p(
-            text,
-            backend=backend,
-            convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
-            convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
-        )
-    else:
-        pronounced = pronounce(
-            text,
-            convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
-            convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
-        )
+    convert_numbers_to_hangul_phonemes=False):
+    """TODO: Implement this function"""
+    # Convert English to Hangul phonemes if requested
+    if convert_english_to_hangul_phonemes:
+        text = unidecode(text)
 
-    romanized_text = ""
-    for char in pronounced:
-        if re.match(r"[가-힣ㄱ-ㅣ]", char):
-            s = Syllable(char)
+    # Convert numbers to Hangul phonemes if requested
+    if convert_numbers_to_hangul_phonemes:
+        hangul_numbers = {
+            '0': '영', '1': '일', '2': '이', '3': '삼', '4': '사',
+            '5': '오', '6': '육', '7': '칠', '8': '팔', '9': '구'
+        }
+        for num, hangul in hangul_numbers.items():
+            text = text.replace(num, hangul)
 
-            if not s.medial and not s.final:
-                # s is NOT a full syllable (e.g. characters)
-                if onset.get(chr(s.initial)):
-                    romanized_text += onset[chr(s.initial)]
-                elif vowel.get(chr(s.initial)):
-                    romanized_text += vowel[chr(s.initial)]
-                else:
-                    romanized_text += unidecode(char)
-            else:
-                # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+    # Get phoneme information using g2p
+    phonemes = g2p(text, use_morpheme_info=use_morpheme_info, backend=backend)
 
-        else:
-            romanized_text += char
+    # Romanize each phoneme
+    result = []
+    for phoneme in phonemes:
+        # Get the pronounced form of the syllable
+        pronounced = pronounce(phoneme)
 
-    # 유음화 / 비음화 처리
-    if use_morpheme_info:
-        # 울릉도 ulreungdo -> ulleungdo
-        # 대관령 daegwalryeong -> daegwallyeong
-        romanized_text = romanized_text.replace("lr", "ll")
+        # Convert each component to romanized form
+        onset_char = pronounced.onset
+        vowel_char = pronounced.vowel
+        coda_char = pronounced.coda
 
-    return romanized_text
+        # Get romanized onset, vowel, and coda
+        onset_romanized = onset.get(onset_char, '')
+        vowel_romanized = vowel.get(vowel_char, '')
+        coda_romanized = coda.get(coda_char, '')
+
+        # Combine them
+        result.append(onset_romanized + vowel_romanized + cda_romanized)
+
+    return ''.join(result)
