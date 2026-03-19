@@ -108,10 +108,9 @@ def _check_type(param: Any, param_name: str, types: Union[Type, List[Type]]) -> 
     Returns:
         Any: param value
     """
-    was_list = True
 
     if types == int or types == float:
-        types = numbers.Number
+        pass
 
     if not isinstance(types, list) or not isinstance(types, tuple):
         types = [types]
@@ -325,95 +324,8 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
     punct_backend = CharacterAnalyzer()
     fast_backed = FastAnalyzer()
 
-    if backend == "fast":
-        return fast_backed
-
-    elif backend == "punct":
-        return punct_backend
-
-    elif backend == "mecab":
-        if mecab_backend._backend is not None:
-            return mecab_backend
-        else:
-            raise ImportError(
-                _message_by_user_os(
-                    linux_macos="Oops! You specified `backend` as 'mecab', but you don't have mecab in your environment.\n"
-                    "If you want to use mecab backend, please install mecab or konlpy.tag.Mecab!\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_linux_macos}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_linux_macos}\n",
-                    windows="Oops! You specified `backend` as 'mecab', but you don't have mecab in your environment.\n"
-                    "If you want to use mecab backend, please install mecab or konlpy.tag.Mecab!\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_windows}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_windows}\n",
-                )
-            )
-
-    elif backend == "pecab":
-        if pecab_backend._backend is not None:
-            return pecab_backend
-        else:
-            raise ImportError(
-                "Oops! You specified `backend` as 'pecab', but you don't have pecab in your environment.\n"
-                "If you want to use pecab backend, please install pecab!\n"
-                "Please refer to following web sites for details:\n"
-                "- pecab: https://github.com/hyunwoongko/pecab\n"
-            )
-
     if backend == "auto":
-        if mecab_backend._backend == "mecab":
-            if not MECAB_INFORM:
-                logger.warning(
-                    "Oh! You have mecab in your environment. Kss will take this as a backend! :D\n"
-                )
-                MECAB_INFORM = True
-            return mecab_backend
-
-        elif mecab_backend._backend == "konlpy":
-            if not KONLPY_MECAB_INFORM:
-                logger.warning(
-                    "Oh! You have konlpy.tag.Mecab in your environment. Kss will take this as a backend! :D\n"
-                )
-                KONLPY_MECAB_INFORM = True
-            return mecab_backend
-
-        elif pecab_backend._backend == "pecab":
-            if not PECAB_INFORM:
-
-                installation_help_message = _message_by_user_os(
-                    linux_macos="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_linux_macos}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_linux_macos}\n",
-                    windows="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_windows}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_windows}\n",
-                )
-
-                logger.warning(
-                    "Because there's no supported C++ morpheme analyzer, "
-                    "Kss will take pecab as a backend. :D\n"
-                    f"{installation_help_message}"
-                )
-                PECAB_INFORM = True
-
-            return pecab_backend
-        else:
-            if not FAST_INFORM:
-
-                logger.warning(
-                    "Both mecab and pecab are not supported in your environment.\n"
-                    "Kss will take character-based analyzer as a backend. :D\n"
-                    "For you information, this is the fast algorithm used Kss version < 3.0.\n"
-                    "So it may be inaccurate than other backends.\n"
-                )
-                FAST_INFORM = True
-
-            return fast_backed
+        pass
 
 
 def _check_num_workers(
