@@ -85,16 +85,6 @@ class SentencePostprocessor(SentenceProcessor):
                             (sentence_idx, syllable_idx)
                         )
 
-                if output_syllable.check_pos("SSC", "QTC") and not found_close:
-                    if output_syllable.text not in first_close:
-                        first_close[output_syllable.text] = [
-                            (sentence_idx, syllable_idx)
-                        ]
-                    else:
-                        first_close[output_syllable.text].append(
-                            (sentence_idx, syllable_idx)
-                        )
-
             for syllable_close, close_values in first_close.items():
                 if (
                     len(close_values) == 0
@@ -114,12 +104,7 @@ class SentencePostprocessor(SentenceProcessor):
                     if sent_i < close_sent_idx
                     or (sent_i == close_sent_idx and syl_i < close_idx)
                 ]
-                if len(open_values) == 0:
-                    continue
                 open_sent_idx, open_idx = open_values[-1]
-
-                if close_sent_idx <= open_sent_idx:
-                    continue
                 for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
                     sub_sent = output_sentences[sub_sent_idx]
                     if sub_sent_idx == close_sent_idx:
@@ -127,13 +112,6 @@ class SentencePostprocessor(SentenceProcessor):
 
                     for sub_syllable in sub_sent:
                         output_sentences[open_sent_idx].append(sub_syllable)
-
-                    if sub_sent_idx == close_sent_idx:
-                        output_sentences[sub_sent_idx] = output_sentences[sub_sent_idx][
-                            close_idx + 1 :
-                        ]
-                    else:
-                        output_sentences[sub_sent_idx] = []
 
                 last_open[syllable_open].remove((open_sent_idx, open_idx))
                 first_close[syllable_close].remove((close_sent_idx, close_idx))
