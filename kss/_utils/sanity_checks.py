@@ -319,11 +319,7 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
             f"Currently kss only supports ['auto', 'pecab', 'mecab', 'punct', 'fast'] for this.\n"
             f"Please check `backend` parameter again ;)\n"
         )
-
-    mecab_backend = MecabAnalyzer()
     pecab_backend = PecabAnalyzer()
-    punct_backend = CharacterAnalyzer()
-    fast_backed = FastAnalyzer()
 
     if backend == "fast":
         return fast_backed
@@ -380,19 +376,6 @@ def _check_analyzer_backend(backend: str) -> Analyzer:
 
         elif pecab_backend._backend == "pecab":
             if not PECAB_INFORM:
-
-                installation_help_message = _message_by_user_os(
-                    linux_macos="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_linux_macos}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_linux_macos}\n",
-                    windows="For your information, Kss also supports mecab backend.\n"
-                    "We recommend you to install mecab or konlpy.tag.Mecab for faster execution of Kss.\n"
-                    "Please refer to following web sites for details:\n"
-                    f"- mecab: {_mecab_info_windows}\n"
-                    f"- konlpy.tag.Mecab: {_konlpy_info_windows}\n",
-                )
 
                 logger.warning(
                     "Because there's no supported C++ morpheme analyzer, "
