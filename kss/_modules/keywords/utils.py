@@ -489,21 +489,29 @@ class KRWordRank:
 
     @staticmethod
     def _select_keywords(lset, rset):
+        """
+        It selects keywords from L-set and R-set.
+        A word is valid if both its L-part and R-part exist in the respective sets.
+
+        Arguments
+        ---------
+        lset : dict
+            L-part subwords and their ranks. {str: float}
+        rset : dict
+            R-part subwords and their ranks. {str: float}
+
+        Returns
+        -------
+        keywords : dict
+            Selected keywords and their ranks. {str: float}
+        """
         keywords = {}
-        for word, r in sorted(lset.items(), key=lambda x: x[1], reverse=True):
-            len_word = len(word)
-            if len_word == 1:
-                continue
-
-            is_compound = False
-            for e in range(2, len_word):
-                if (word[:e] in keywords) and (word[:e] in rset):
-                    is_compound = True
-                    break
-
-            if not is_compound:
-                keywords[word] = r
-
+        for word, l_rank in lset.items():
+            if len(word) > 2:
+                r_word = word[2:]
+                if r_word in rset:
+                    r_rank = rset[r_word]
+                    keywords[word] = min(l_rank, r_rank)
         return keywords
 
     @staticmethod
