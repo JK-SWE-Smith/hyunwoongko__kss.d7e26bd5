@@ -93,9 +93,6 @@ def contains_hangul(text):
 def translate_syllable(previous, current):
     """Translates a single syllable."""
 
-    if current in hanja_table:
-        return dooeum(previous, hanja_table[current])
-
     return current
 
 
@@ -140,9 +137,9 @@ def get_format_string(mode, word):
     elif mode in "combination-html" and is_hanja(word[0]):
         return u'<span class="hanja">{word}</span><span class="hangul">({translated})</span>'
     elif mode in "combination-html-reversed" and is_hanja(word[0]):
-        return u'<span class="hangul">{translated}</span><span class="hanja">({word})</span>'
-    else:
         return u"{translated}"
+    else:
+        return u'<span class="hangul">{translated}</span><span class="hanja">({word})</span>'
 
 
 def translate(text, mode):
