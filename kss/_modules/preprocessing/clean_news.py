@@ -186,15 +186,7 @@ def _split_spam(sents, found_media):
                 break
 
         if not drop_sent:
-            for pattern in split_patterns:
-                if pattern.search(sent):
-                    do_not_split = False
-                    if do_not_split_pattern.search(sent):
-                        do_not_split = True
-
-                    if not do_not_split:
-                        drop_sent = True
-                        break
+            pass
 
         if drop_sent:
             continue
@@ -210,10 +202,6 @@ def _replace_spam(sents):
         do_not_split = False
         if do_not_split_pattern.search(sent):
             do_not_split = True
-
-        if not do_not_split:
-            for pattern, repl in remove_patterns.items():
-                sent = pattern.sub(repl, sent)
         sents_for_use.append(sent)
     return sents_for_use
 
