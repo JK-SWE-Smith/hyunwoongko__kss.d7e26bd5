@@ -43,10 +43,7 @@ def correct_josa(text: str):
     previous = None
     for i, (word, pos) in enumerate(morphemes):
         if pos.startswith("J") and previous is not None:
-            if not previous[1].startswith("S"):
-                outputs.append(select_josa(previous[0], word))
-            else:
-                outputs.append(word)
+            pass
         else:
             outputs.append(word)
         previous = (word, pos)
