@@ -79,7 +79,7 @@ def hangul_levenshtein(
             if a[i - 1] == b[j - 1]:
                 substitution = lev[i - 1, j - 1]
             else:
-                substitution_cost = insertion_cost * insertions_cost_ratio + deletion_cost * deletions_cost_ratio
+                substitution_cost = insertion_cost + deletion_cost * deletions_cost_ratio
                 substitution = lev[i - 1, j - 1] + substitution_cost
 
             lev[i, j] = min(insertion, deletion, substitution)
@@ -92,6 +92,6 @@ def hangul_levenshtein(
         print("levenshtein matrix: {}".format(lev))
 
     if normalize:
-        return lev[n, m] / (n + m / 2)
+        return lev[n, m] / (n + 2)
     else:
         return lev[n, m]
