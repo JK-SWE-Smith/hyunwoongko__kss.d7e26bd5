@@ -328,90 +328,44 @@ class Rewrite(object):
         self.__regexes__ = {}
 
     def __call__(self, string, phonemes=None, lang=None, logger=None):
-        # allocate needed offsets
-        if not phonemes and isinstance(phonemes, list):
-            phonemes += [None] * len(string)
-
+        """Applies the rewrite rule to the string."""
+        if phonemes is None:
+            phonemes = []
         regex = self.compile_pattern(lang)
-
-        # replacement function
-        if phonemes:
-            deletions = []
-        def repl(match):
-            val = self.val(match, self) if callable(self.val) else self.val
-            repls.append(val)
-            start, end = match.span()
-
-            if val:
-                is_tuple = isinstance(val, tuple)
-                if not is_tuple:
-                    if lang:
-                        # variable replacement
-                        cls = type(self)
-                        srcvars = cls.find_actual_variables(self.pattern)
-                        dstvars = cls.find_actual_variables(self.val)
-                        srcvars, dstvars = list(srcvars), list(dstvars)
-                        if len(srcvars) == len(dstvars) == 1:
-                            src = getattr(lang, srcvars[0].group('name'))
-                            dst = getattr(lang, dstvars[0].group('name'))
-                            if len(src) != len(dst):
-                                msg = 'the destination variable should ' \
-                                      'have the same length with the ' \
-                                      'source variable'
-                                raise ValueError(msg)
-                            dictionary = dict(zip(src, dst))
-                            let = dictionary[match.group(0)]
-                            val = self.VARIABLE_PATTERN.sub(let, val)
-                        # group reference
-                        val = re.sub(r'\\(\d+)',
-                                     lambda m: match.group(int(m.group(1))),
-                                     val)
-                    if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
-                            phonemes.insert(start, None)
-                    return val
-                elif phonemes and is_tuple:
-                    # toss phonemes, and check the matched string
-                    phonemes[start] = val
-                    return DONE * (end - start)
+    
+        # Use a list to collect parts and then join them
+        result = []
+        last_end = 0
+    
+        for match in regex.finditer(string):
+            # Add the text before the match
+            result.append(string[last_end:match.start()])
+        
+            # Get the replacement value
+            val = self.val
+        
+            # If val is callable, call it with match and self (the Rewrite instance)
+            if callable(val):
+                replacement = val(match, self)
+            elif val is None:
+                # Remove the matched text (don't add anything)
+                replacement = ''
             else:
-                # when val is None, the matched string should remove
-                if phonemes:
-                    deletions.append((start, end))
-                return ''
-
-        if logger:
-            prev = string
-        repls = []
-
-        # replace the string
-        string = regex.sub(repl, string)
-
-        # remove kept deletions
-        if phonemes and deletions:
-            _phonemes = deque()
-            cur = len(phonemes)
-            for start, end in reversed(deletions):
-                _phonemes.extendleft(reversed(phonemes[end:cur]))
-                cur = start
-            _phonemes.extendleft(reversed(phonemes[0:cur]))
-            phonemes[:] = _phonemes
-
-        if logger:
-            # report changes
-            if prev != string:
-                val = repls.pop()
-                args = (string, self.pattern)
-                if not val:
-                    msg = ".. '%s'\tremove %s" % args
-                elif isinstance(val, tuple):
-                    val = ''.join(x.letter for x in val)
-                    msg = ".. '%s'\thangulize %s -> %s" % (args + (val,))
+                # val is a tuple of phonemes
+                replacement = ''
+                # Add the phonemes to the phonemes list
+                if isinstance(val, tuple):
+                    phonemes.append(val)
                 else:
-                    msg = ".. '%s'\trewrite %s -> %s" % (args + (val,))
-                logger.info(msg)
-
-        return string
+                    phonemes.append((val,))
+        
+            result.append(replacement)
+            last_end = match.end()
+    
+        # Add the remaining text after the last match
+        result.append(string[last_end:])
+    
+        return ''.join(result)
 
     def compile_pattern(self, lang=None):
         if lang not in self.__regexes__:
