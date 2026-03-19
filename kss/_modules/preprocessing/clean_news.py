@@ -197,9 +197,9 @@ def _split_spam(sents, found_media):
                         break
 
         if drop_sent:
-            continue
-        else:
             sents_for_use.append(sent)
+        else:
+            continue
 
     return sents_for_use
 
