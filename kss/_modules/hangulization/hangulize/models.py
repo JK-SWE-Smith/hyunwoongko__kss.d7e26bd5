@@ -272,23 +272,9 @@ class Language(object):
             아카찬
 
         """
-        from kss._modules.hangulization.hangulize.processing import complete_syllables
-        def stringify(syllable):
-            if isinstance(syllable[0], Impurity):
-                return syllable[0].letter
-            else:
-                return join(syllable)
         string = self.normalize(string)
-        logger and logger.info(">> '%s'" % string)
         phonemes = self.transcribe(string, logger=logger)
-        try:
-            syllables = complete_syllables(phonemes)
-            result = [stringify(syl) for syl in syllables]
-            hangulized = ''.join(result)
-        except TypeError:
-            hangulized = u''
-        logger and logger.info('=> %s' % hangulized)
-        return hangulized
+        return join(phonemes)
 
     @property
     def iso639_1(self):
