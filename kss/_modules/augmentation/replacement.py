@@ -20,36 +20,6 @@ class SynonymReplacement:
     def __call__(self, *args, **kwargs):
         return self.synonym_replacement(*args, **kwargs)
 
-    def synonym_replacement(
-        self, data: Union[List[str], str], p: float = 0.1, repetition: int = 1, verbose: bool = False
-    ) -> Union[List[str], str]:
-        if isinstance(data, str):
-            if repetition <= 1:
-                return self._replacement(data, p, verbose)
-            else:
-                return list(
-                    map(
-                        self._replacement,
-                        repeat(data, repetition),
-                        repeat(p, repetition),
-                        repeat(verbose, repetition),
-                    )
-                )
-        elif isinstance(data, list):
-            if repetition <= 1:
-                return list(map(self._replacement, data, repeat(p, len(data)), repeat(verbose, len(data))))
-            else:
-                return list(
-                    map(
-                        self._replacement,
-                        chain.from_iterable(repeat(x, repetition) for x in data),
-                        repeat(p, len(data) * repetition),
-                        repeat(verbose, len(data) * repetition),
-                    )
-                )
-        else:
-            raise TypeError(f"Does not support the data type : {type(data)}")
-
     def _replacement(self, data: str, p: float = 0.1, verbose: bool=False) -> str:
         words = split_morphemes(data, backend=self.backend, drop_space=False)
         n = max(0, int(len(words) * p))
@@ -85,13 +55,6 @@ class SynonymReplacement:
 
         finalized_words = []
         verbose_dict = {}
-
-        for i, (word, pos) in enumerate(words):
-            if word in old2new and pos.startswith("N"):
-                finalized_words.append(old2new[word])
-                verbose_dict[word] = old2new[word]
-            else:
-                finalized_words.append(word)
 
         if verbose:
             for word, replaced_word in verbose_dict.items():
