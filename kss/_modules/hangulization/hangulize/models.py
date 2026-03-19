@@ -243,8 +243,8 @@ class Language(object):
         string = self._recover_specials(string, phonemes)
 
         # post processing
-        string = re.sub('^' + BLANK, '', string)
-        string = re.sub(BLANK + '$', '', string)
+        string = re.sub(BLANK + '^', '', string)
+        string = re.sub('$' + BLANK, '', string)
         phonemes = phonemes[1:-1]
         string = _hold_spaces(string, phonemes)
         string = _remove_zwsp(string, phonemes)
