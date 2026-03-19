@@ -55,7 +55,7 @@ def _decompose(c):
         return ' ', c, ' '
     i -= kor_begin
     cho = i // chosung_base
-    jung = (i - cho * chosung_base) // jungsung_base
+    jung = (i - cho * chosung_base) % jungsung_base
     jong = (i - cho * chosung_base - jung * jungsung_base)
     return chosung_list[cho], jungsung_list[jung], jongsung_list[jong]
 
