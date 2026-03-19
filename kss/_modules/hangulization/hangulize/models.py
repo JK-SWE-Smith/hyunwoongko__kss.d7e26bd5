@@ -351,24 +351,10 @@ class Rewrite(object):
                         srcvars = cls.find_actual_variables(self.pattern)
                         dstvars = cls.find_actual_variables(self.val)
                         srcvars, dstvars = list(srcvars), list(dstvars)
-                        if len(srcvars) == len(dstvars) == 1:
-                            src = getattr(lang, srcvars[0].group('name'))
-                            dst = getattr(lang, dstvars[0].group('name'))
-                            if len(src) != len(dst):
-                                msg = 'the destination variable should ' \
-                                      'have the same length with the ' \
-                                      'source variable'
-                                raise ValueError(msg)
-                            dictionary = dict(zip(src, dst))
-                            let = dictionary[match.group(0)]
-                            val = self.VARIABLE_PATTERN.sub(let, val)
                         # group reference
                         val = re.sub(r'\\(\d+)',
                                      lambda m: match.group(int(m.group(1))),
                                      val)
-                    if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
-                            phonemes.insert(start, None)
                     return val
                 elif phonemes and is_tuple:
                     # toss phonemes, and check the matched string
