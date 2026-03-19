@@ -50,14 +50,9 @@ def _check_text(
         raise ValueError(f"`{param_1_name}` and `{param_2_name}` must be strings or lists/tuples of strings")
 
 
-def _run_job(
-    func: Callable,
-    input_1: List[str],
-    input_2: List[str],
-    input_1_name: str,
-    input_2_name: str,
-    num_workers: Optional[Union[int, bool]] = None,
-) -> Union[Any, List[Any]]:
+def _run_job(func: Callable, input_1: List[str], input_2: List[str],
+    input_1_name: str, input_2_name: str, num_workers: Optional[Union[int,
+    bool]]=None) ->Union[Any, List[Any]]:
     """
     Run job with or without multiprocessing.
 
@@ -69,32 +64,16 @@ def _run_job(
         input_2_name (str): input data name
         num_workers (Optional[Union[int, bool]]): the number of multiprocessing workers.
     """
-    if num_workers is False:
-        if len(input_1) == 1 and len(input_2) == 1:
-            return func(input_1[0], input_2[0])
-        elif len(input_1) == 1 and len(input_2) > 1:
-            return [func(input_1[0], j) for j in input_2]
-        elif len(input_1) > 1 and len(input_2) == 1:
-            return [func(i, input_2[0]) for i in input_1]
-        else:
-            return [func(i, j) for i, j in zip(input_1, input_2)]
-    else:
-        with mp.Pool(num_workers) as pool:
-            if len(input_1) == 1 and len(input_2) == 1:
-                raise ValueError(
-                    f"Oops! `{input_1_name}` or `{input_2_name}` "
-                    f"must have at least 2 elements when using multiprocessing."
-                )
-            elif len(input_1) == 1 and len(input_2) > 1:
-                output = pool.starmap(func, [(input_1[0], j) for j in input_2])
-            elif len(input_1) > 1 and len(input_2) == 1:
-                output = pool.starmap(func, [(i, input_2[0]) for i in input_1])
-            else:
-                output = pool.starmap(func, list(zip(input_1, input_2)))
+    # If num_workers is False or 1, run without multiprocessing
+    if num_workers is False or num_workers == 1:
+        return [func(inp1, inp2) for inp1, inp2 in zip(input_1, input_2)]
 
-            pool.close()
-            pool.join()
-            return output
+    # Use multiprocessing
+    # num_workers is either None (auto) or an int >= 2
+    with mp.Pool(num_workers) as pool:
+        results = pool.starmap(func, zip(input_1, input_2))
+
+    return results
 
 
 def _check_num_workers(
