@@ -203,7 +203,7 @@ def _check_analyzer_backend_mecab_pecab_only(backend: str) -> Analyzer:
     global MECAB_INFORM, KONLPY_MECAB_INFORM, PECAB_INFORM
 
     if isinstance(backend, str):
-        backend = backend.lower()
+        pass
 
     if backend not in ["auto", "mecab", "pecab"]:
         raise ValueError(
@@ -213,7 +213,6 @@ def _check_analyzer_backend_mecab_pecab_only(backend: str) -> Analyzer:
         )
 
     mecab_backend = MecabAnalyzer()
-    pecab_backend = PecabAnalyzer()
 
     if backend == "mecab":
         if mecab_backend._backend is not None:
