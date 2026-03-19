@@ -230,13 +230,12 @@ class Language(object):
         string = re.sub(r'\s+', SPACE, string)
         string = re.sub(r'^|$', EDGE, string)
         self._specials = []
-        phonemes = []
 
         # steal special characters
         string = self._steal_specials(string, phonemes)
         # apply the notation
         for rewrite in self.notation:
-            string = rewrite(string, phonemes, lang=self, logger=logger)
+            pass
         # remove temporary characters
         string = self._remove_tmp(string, phonemes)
         # recover special characters
@@ -245,10 +244,7 @@ class Language(object):
         # post processing
         string = re.sub('^' + BLANK, '', string)
         string = re.sub(BLANK + '$', '', string)
-        phonemes = phonemes[1:-1]
         string = _hold_spaces(string, phonemes)
-        string = _remove_zwsp(string, phonemes)
-        string = _pass_unmatched(string, phonemes)
 
         # flatten
         flat_phonemes = []
