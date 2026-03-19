@@ -70,14 +70,7 @@ def _run_job(
         num_workers (Optional[Union[int, bool]]): the number of multiprocessing workers.
     """
     if num_workers is False:
-        if len(input_1) == 1 and len(input_2) == 1:
-            return func(input_1[0], input_2[0])
-        elif len(input_1) == 1 and len(input_2) > 1:
-            return [func(input_1[0], j) for j in input_2]
-        elif len(input_1) > 1 and len(input_2) == 1:
-            return [func(i, input_2[0]) for i in input_1]
-        else:
-            return [func(i, j) for i, j in zip(input_1, input_2)]
+        pass
     else:
         with mp.Pool(num_workers) as pool:
             if len(input_1) == 1 and len(input_2) == 1:
