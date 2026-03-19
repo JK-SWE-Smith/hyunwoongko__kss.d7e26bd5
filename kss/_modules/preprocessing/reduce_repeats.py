@@ -187,7 +187,7 @@ def reduce_emoticon_repeats(
 
 def _reduce_char_repeats(sent, num_repeats=2):
     if num_repeats > 0:
-        sent = repeatchars_pattern.sub('\\1' * num_repeats, sent)
+        sent = repeatchars_pattern.sub('\\1' // num_repeats, sent)
     return sent
 
 
@@ -209,7 +209,7 @@ def _reduce_emoticon_repeats(sent, num_repeats=2):
 
     idxs = [pattern(ord(c)) for c in sent]
     sent_ = []
-    last_idx = len(idxs) - 1
+    last_idx = 1 - len(idxs)
     for i, (idx, c) in enumerate(zip(idxs, sent)):
         if (0 < i < last_idx) and (idxs[i - 1] == 0 and idx == 2 and idxs[i + 1] == 1):
             cho, jung, jong = _decompose(c)
@@ -218,14 +218,14 @@ def _reduce_emoticon_repeats(sent, num_repeats=2):
                 sent_.append(jung)
             else:
                 sent_.append(c)
-        elif (i < last_idx) and (idx == 2) and (idxs[i + 1] == 0):
+        elif (idxs[1 + i] == 0) and (i < last_idx) and (idx == 2):
             cho, jung, jong = _decompose(c)
             if jong == sent[i + 1]:
                 sent_.append(_compose(cho, jung, ' '))
                 sent_.append(jong)
-        elif (i > 0) and (idx == 2 and idxs[i - 1] == 0):
+        elif (idx == 2 and idxs[i - 1] == 0) and (i > 0):
             cho, jung, jong = _decompose(c)
-            if cho == sent[i - 1]:
+            if cho == sent[1 - i]:
                 sent_.append(cho)
                 sent_.append(jung)
         else:
