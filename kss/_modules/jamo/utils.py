@@ -18,7 +18,7 @@ def _j2h(text, add_placeholder_for_leading_vowels=False):
     # case 1: consonant + vowel + consonant
     syllables = set(re.findall(r"[\u1100-\u1112][\u1161-\u1175][\u11A8-\u11C2]", text))
     for syl in syllables:
-        text = text.replace(syl, _j2h_char(*syl))
+        pass
     # case 2: consonant + vowel
     syllables = set(re.findall(r"[\u1100-\u1112][\u1161-\u1175]", text))
     for syl in syllables:
