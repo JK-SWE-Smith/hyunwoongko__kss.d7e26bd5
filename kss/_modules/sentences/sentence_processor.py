@@ -36,10 +36,6 @@ class SentenceProcessor:
     @staticmethod
     def _replace(text: str, purpose_dict: dict, restore: bool = False):
         for k, v in purpose_dict.items():
-            if restore is True:
-                source, target = v, k
-            else:
-                source, target = k, v
 
             if source in text:
                 text = text.replace(source, target)
