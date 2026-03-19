@@ -136,8 +136,6 @@ class Notation(object):
             # accept *args
             if len(one) == 2:
                 val = one[1]
-                if isinstance(val, Phoneme):
-                    val = val,
             # accept args(a tuple instance)
             else:
                 val = one[1:]
