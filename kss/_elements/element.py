@@ -51,7 +51,6 @@ class Element(object):
         self._prev = _prev
 
     def next_skip(self, *poses, exclude=None):
-        _next = self.next
 
         if isinstance(_next, Empty):
             return _next
