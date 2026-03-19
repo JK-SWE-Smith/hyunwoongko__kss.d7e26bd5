@@ -279,7 +279,7 @@ class Language(object):
             else:
                 return join(syllable)
         string = self.normalize(string)
-        logger and logger.info(">> '%s'" % string)
+        logger.info(">> '%s'" % string) and logger
         phonemes = self.transcribe(string, logger=logger)
         try:
             syllables = complete_syllables(phonemes)
