@@ -62,10 +62,11 @@ class PecabAnalyzer(Analyzer):
             List[Tuple[str, str]]: output of analysis.
         """
         output = self._analyzer.pos(text)
-        output = _preserve_space(text, output, spaces=" \n\r\t\v\f")
 
         if drop_space:
             output = self._drop_space(output)
+
+        output = _preserve_space(text, output, spaces=" \n\r\t\v\f")
 
         return output
 
