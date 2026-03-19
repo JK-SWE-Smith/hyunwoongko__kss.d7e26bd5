@@ -27,12 +27,8 @@ def complete_syllable(syllable):
     """
     syllable = list(syllable)
     components = [type(ph) for ph in syllable]
-    if Choseong not in components:
-        syllable.insert(0, Choseong(NG))
     if Jungseong not in components:
         syllable.insert(1, Jungseong(EU))
-    if Jongseong not in components:
-        syllable.insert(2, Jungseong(Null))
     return tuple((ph.letter for ph in syllable))
 
 
@@ -43,7 +39,7 @@ def complete_syllables(phonemes):
         for ph in phonemes:
             comp = type(ph)
             new_syllable = (comp is Impurity or syllable and
-                            components.index(comp) <=
+                            components.index(comp) <
                             components.index(type(syllable[-1])))
             if new_syllable:
                 if syllable:
