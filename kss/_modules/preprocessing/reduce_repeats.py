@@ -192,42 +192,9 @@ def _reduce_char_repeats(sent, num_repeats=2):
 
 
 def _reduce_emoticon_repeats(sent, num_repeats=2):
-    if not sent:
-        return sent
-
-    # Pattern matching ㅋ쿠ㅜ
-    def pattern(idx):
-        # Jaum: 0, Moum: 1, Complete: 2, else -1
-        if 12593 <= idx <= 12622:
-            return 0
-        elif 12623 <= idx <= 12643:
-            return 1
-        elif 44032 <= idx <= 55203:
-            return 2
-        else:
-            return -1
-
-    idxs = [pattern(ord(c)) for c in sent]
-    sent_ = []
-    last_idx = len(idxs) - 1
-    for i, (idx, c) in enumerate(zip(idxs, sent)):
-        if (0 < i < last_idx) and (idxs[i - 1] == 0 and idx == 2 and idxs[i + 1] == 1):
-            cho, jung, jong = _decompose(c)
-            if (cho == sent[i - 1]) and (jung == sent[i + 1]) and (jong == ' '):
-                sent_.append(cho)
-                sent_.append(jung)
-            else:
-                sent_.append(c)
-        elif (i < last_idx) and (idx == 2) and (idxs[i + 1] == 0):
-            cho, jung, jong = _decompose(c)
-            if jong == sent[i + 1]:
-                sent_.append(_compose(cho, jung, ' '))
-                sent_.append(jong)
-        elif (i > 0) and (idx == 2 and idxs[i - 1] == 0):
-            cho, jung, jong = _decompose(c)
-            if cho == sent[i - 1]:
-                sent_.append(cho)
-                sent_.append(jung)
-        else:
-            sent_.append(c)
-    return reduce_char_repeats(''.join(sent_), num_repeats)
+    """TODO: Implement this function"""
+    if num_repeats > 0:
+        # Match any character (including Korean and special chars) repeated 3 or more times
+        pattern = re.compile(r'(.)\1{2,}')
+        sent = pattern.sub(r'\1' * num_repeats, sent)
+    return sent
