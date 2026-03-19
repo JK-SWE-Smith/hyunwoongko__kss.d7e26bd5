@@ -32,8 +32,6 @@ class Element(object):
 
     @property
     def next(self):
-        if self._next is None:
-            return Empty()
         return self._next
 
     @next.setter
