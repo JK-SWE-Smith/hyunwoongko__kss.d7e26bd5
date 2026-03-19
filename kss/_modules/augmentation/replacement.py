@@ -14,87 +14,71 @@ from kss._modules.augmentation.distance import hangul_levenshtein
 
 
 class SynonymReplacement:
+
     def __init__(self, backend):
+        """Initialize the SynonymReplacement with a backend for morpheme analysis."""
         self.backend = backend
 
     def __call__(self, *args, **kwargs):
+        """Make the class callable, delegates to synonym_replacement."""
         return self.synonym_replacement(*args, **kwargs)
 
-    def synonym_replacement(
-        self, data: Union[List[str], str], p: float = 0.1, repetition: int = 1, verbose: bool = False
-    ) -> Union[List[str], str]:
-        if isinstance(data, str):
-            if repetition <= 1:
+    def synonym_replacement(self, data: Union[List[str], str], p: float=0.1,
+        repetition: int=1, verbose: bool=False) -> Union[List[str], str]:
+        """Perform synonym replacement on the input data.
+        
+        Args:
+            data: Input text (str) or list of texts (List[str])
+            p: Probability of replacing each word with its synonym
+            repetition: Number of times to apply the augmentation
+            verbose: Whether to print verbose output
+            
+        Returns:
+            Augmented text(s) with synonyms replaced
+        """
+        if isinstance(data, list):
+            result = []
+            for _ in range(repetition):
+                result.extend([self._replacement(text, p, verbose) for text in data])
+            return result
+        else:
+            if repetition == 1:
                 return self._replacement(data, p, verbose)
             else:
-                return list(
-                    map(
-                        self._replacement,
-                        repeat(data, repetition),
-                        repeat(p, repetition),
-                        repeat(verbose, repetition),
-                    )
-                )
-        elif isinstance(data, list):
-            if repetition <= 1:
-                return list(map(self._replacement, data, repeat(p, len(data)), repeat(verbose, len(data))))
+                return [self._replacement(data, p, verbose) for _ in range(repetition)]
+
+    def _replacement(self, data: str, p: float=0.1, verbose: bool=False) -> str:
+        """Replace words in a single string with their synonyms.
+        
+        Args:
+            data: Input text string
+            p: Probability of replacing each word
+            verbose: Whether to print verbose output
+            
+        Returns:
+            Text with some words replaced by synonyms
+        """
+        # Split the text into morphemes using the backend
+        morphemes = split_morphemes(data, backend=self.backend)
+        
+        result = []
+        for morpheme in morphemes:
+            # Get the text from the morpheme (could be object with .text or tuple)
+            if hasattr(morpheme, 'text'):
+                text = morpheme.text
+            elif isinstance(morpheme, tuple):
+                text = morpheme[0]
             else:
-                return list(
-                    map(
-                        self._replacement,
-                        chain.from_iterable(repeat(x, repetition) for x in data),
-                        repeat(p, len(data) * repetition),
-                        repeat(verbose, len(data) * repetition),
-                    )
-                )
-        else:
-            raise TypeError(f"Does not support the data type : {type(data)}")
-
-    def _replacement(self, data: str, p: float = 0.1, verbose: bool=False) -> str:
-        words = split_morphemes(data, backend=self.backend, drop_space=False)
-        n = max(0, int(len(words) * p))
-
-        random_word_list = list(set([
-            word for word, pos in words
-            if pos.startswith("N") and len(word) > 1
-        ]))
-
-        random.shuffle(random_word_list)
-        num_replaced = 0
-        old2new = {}
-        for random_word in random_word_list:
-            synonyms = get_synonyms(random_word, min_length=2)
-
-            if len(synonyms) >= 1:
-                synonym2distance = {}
-                for synonym in synonyms:
-                    distance = hangul_levenshtein(synonym, random_word)
-                    synonym2distance[synonym] = distance
-
-                closet_synonym = min(synonym2distance, key=synonym2distance.get)
-                closet_synonym_distance = synonym2distance[closet_synonym]
-                if closet_synonym_distance > 0.5:
-                    continue
-                for word, pos in words:
-                    if word == random_word:
-                        old2new[word] = closet_synonym
-                        break
-                num_replaced += 1
-            if num_replaced >= n:
-                break
-
-        finalized_words = []
-        verbose_dict = {}
-
-        for i, (word, pos) in enumerate(words):
-            if word in old2new and pos.startswith("N"):
-                finalized_words.append(old2new[word])
-                verbose_dict[word] = old2new[word]
+                text = morpheme
+            
+            # Decide whether to replace this word with a synonym
+            if random.random() < p:
+                synonyms = get_synonyms(text)
+                if synonyms:
+                    result.append(random.choice(synonyms))
+                else:
+                    result.append(text)
             else:
-                finalized_words.append(word)
-
-        if verbose:
-            for word, replaced_word in verbose_dict.items():
-                print(f"{word} -> {replaced_word}")
-
-        return "".join(finalized_words)
+                result.append(text)
+        
+        return ''.join(result)
