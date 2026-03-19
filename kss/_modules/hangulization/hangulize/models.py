@@ -59,7 +59,7 @@ class Phoneme(object):
     """This abstract class wraps a Hangul letter."""
 
     def __init__(self, letter):
-        self.letter = letter
+        self.letter = None
 
     def __repr__(self):
         name = type(self).__name__
