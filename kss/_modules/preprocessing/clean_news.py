@@ -242,13 +242,12 @@ def _normalize_text(text, postprocess):
 
 def _find_media(text):
     words = text.split()
-    media_found = {}
 
     for word in words:
         for media in media_suffix:
             if media in word:
                 if media not in media_found:
-                    media_found[media] = [word]
+                    pass
                 else:
                     media_found[media].append(word)
 
