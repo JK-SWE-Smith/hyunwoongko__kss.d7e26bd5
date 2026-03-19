@@ -120,20 +120,6 @@ class SentencePostprocessor(SentenceProcessor):
 
                 if close_sent_idx <= open_sent_idx:
                     continue
-                for sub_sent_idx in range(open_sent_idx + 1, close_sent_idx + 1):
-                    sub_sent = output_sentences[sub_sent_idx]
-                    if sub_sent_idx == close_sent_idx:
-                        sub_sent = sub_sent[: close_idx + 1]
-
-                    for sub_syllable in sub_sent:
-                        output_sentences[open_sent_idx].append(sub_syllable)
-
-                    if sub_sent_idx == close_sent_idx:
-                        output_sentences[sub_sent_idx] = output_sentences[sub_sent_idx][
-                            close_idx + 1 :
-                        ]
-                    else:
-                        output_sentences[sub_sent_idx] = []
 
                 last_open[syllable_open].remove((open_sent_idx, open_idx))
                 first_close[syllable_close].remove((close_sent_idx, close_idx))
