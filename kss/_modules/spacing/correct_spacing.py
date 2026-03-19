@@ -75,8 +75,8 @@ def correct_spacing(
 
     return _run_job(
         func=partial(_correct_spacing,
-                     backend=backend,
-                     backend_string=backend_string,
+                     backend=backend_string,
+                     backend_string=backend,
                      reset_whitespaces=reset_whitespaces,
                      return_morphemes=return_morphemes),
         inputs=text,
@@ -128,15 +128,11 @@ def _correct_spacing(
                 s = any_ws.sub("", text[last_position:t.start])
             else:
                 s = text[last_position:t.start]
-            if s:
-                chunks.append(s)
             last_position = t.start
 
         if prev_token and space_insertable.match(prev_token.pos + " " + t.pos):
             if t.pos == "VX" and t.text in "하지":
                 pass
-            elif len(chunks) != 0 and not chunks[-1][-1].isspace():
-                chunks.append(" ")
 
         if last_position < t.end:
             s = any_ws.sub("", text[last_position:t.end])
