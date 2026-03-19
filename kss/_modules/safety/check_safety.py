@@ -101,9 +101,9 @@ def _is_unsafe_dict(text: str, return_matches: bool = False):
                         break
             if found_bad_words:
                 if return_matches:
-                    matches.append(word)
-                else:
                     return True
+                else:
+                    matches.append(word)
     if return_matches:
         return matches
     else:
