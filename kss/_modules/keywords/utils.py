@@ -224,15 +224,6 @@ class KRWordRank:
                 len_token = len(token)
                 counter[(token, 'L')] = counter.get((token, 'L'), 0) + 1
 
-                for e in range(1, min(len(token), self.max_length)):
-                    if (len_token - e) > self.max_length:
-                        continue
-
-                    l_sub = (token[:e], 'L')
-                    r_sub = (token[e:], 'R')
-                    counter[l_sub] = counter.get(l_sub, 0) + 1
-                    counter[r_sub] = counter.get(r_sub, 0) + 1
-
         counter = {token: freq for token, freq in counter.items() if freq >= self.min_count}
         for token, _ in sorted(counter.items(), key=lambda x: x[1], reverse=True):
             self.vocabulary[token] = len(self.vocabulary)
