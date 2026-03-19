@@ -22,15 +22,10 @@ from kss._utils.sanity_checks import (
 )
 
 
-def summarize_sentences(
-    text: Union[str, List[str], Tuple[str]],
-    backend: str = "auto",
-    num_workers: Union[str, int] = "auto",
-    max_sentences: int = 3,
-    tolerance: Union[float] = 0.05,
-    strip: bool = True,
-    ignores: List[str] = None,
-) -> Union[List[str], List[List[str]]]:
+def summarize_sentences(text: Union[str, List[str], Tuple[str]], backend:
+    str='auto', num_workers: Union[str, int]='auto', max_sentences: int=3,
+    tolerance: Union[float]=0.05, strip: bool=True, ignores: List[str]=None
+    ) ->Union[List[str], List[List[str]]]:
     """
     This summarizes the given text, using TextRank algorithm.
 
@@ -49,38 +44,71 @@ def summarize_sentences(
     Examples:
         >>> from kss import Kss
         >>> summarize_sentences = Kss("summarize_sentences")
-        >>> text = "개그맨 겸 가수 ‘개가수’ UV 유세윤이 신곡 발매 이후 많은 남편들의 응원을 받고 있다. 유세윤은 지난 3일 오후 6시 새 싱글 ‘마더 사커(Mother Soccer)(Feat. 수퍼비)’를 발매했다. ‘마더 사커’는 아내에 대한 서운한 마음을 위트 있고 강한 어조로 디스 하는 남편 유세윤의 마음을 담은 곡이다. 발매 후 소셜 미디어 상에서 화제를 모으고 있는 가운데, 가수 하동균은 “유세유니 괜찮겠어”라는 반응을 보이기도 했다. 누리꾼들은 ‘두 분의 원만한 합의가 있기를 바랍니다’, ‘집에는 들어갈 수 있겠나’ 등 유세윤의 귀가를 걱정하는 모습을 보였다. 유세윤은 점입가경으로 ‘마더 사커’ 챌린지를 시작, 자신의 SNS를 통해 “부부 싸움이 좀 커졌네요”라며 배우 송진우와 함께 촬영한 영상을 게재했다. 해당 영상에서는 양말을 신고 침대에 들어간 뒤 환호를 지르거나 화장실 불을 끄지 않고 도망가는 등 아내의 잔소리 유발 포인트를 살려 재치 있는 영상을 완성했다. 유세윤은 ‘마더 사커’를 통해 남편들의 마음을 대변해 주고 있는 한편 아내의 반응은 어떨지 궁금증을 모은다."
+        >>> text = "개그맨 겸 가수 ‘개가수’ UV 유세윤이 신곡 발매 이후 많은 남편들의 응원을 받고 있다. 유세윤은 지난 3일 오후 6시 새 싱글 ‘마더 사커(Mother Soccer)(Feat. 수퍼비)’를 발매했다. ‘마더 사커’는 아내에 대한 서운한 마음을 위트 있고 강한 어조로 디스 하는 남편 유세윤의 마음을 담은 곡이다. 발매 후 소셜 미디어 상에서 화제를 모으고 있는 가운데, 가수 하동균은 “유세유니 괜찮겠어”라는 반응을 보이기도 했다. 누리꾼들은 ‘두 분의 원만한 합의가 있기를 바랍니다’, ‘집에는 들어갈 수 있겠나’ 등 유세윤의 귀가를担心하는 모습을 보였다. 유세윤은 점입가경으로 ‘마더 사커’ 챌린지를 시작, 자신의 SNS를 통해 “부부 싸움이 좀 커졌네요”라며 배우 송진우와 함께 촬영한 영상을 게재했다. 해당 영상에서는 양말을 신고 침대에 들어간 뒤 환호를 지르거나 화장실 불을 끄지 않고 도망가는 등 아내의 잔소리 유발 포인트를 살려 재치 있는 영상을 완성했다. 유세윤은 ‘마더 사커’를 통해 남편들의 마음을 대변해 주고 있는 한편 아내의 반응은 어떨지 궁금증을 모은다."
         >>> summarize_sentences(text)
         ['개그맨 겸 가수 ‘개가수’ UV 유세윤이 신곡 발매 이후 많은 남편들의 응원을 받고 있다.', '‘마더 사커’는 아내에 대한 서운한 마음을 위트 있고 강한 어조로 디스 하는 남편 유세윤의 마음을 담은 곡이다.', '유세윤은 ‘마더 사커’를 통해 남편들의 마음을 대변해 주고 있는 한편 아내의 반응은 어떨지 궁금증을 모은다.']
 
     References:
         This was copied from [textrankr](https://https://github.com/theeluwin/textrankr) and modified by Kss
     """
-    text, finish = _check_text(text)
+    # Handle default ignores
+    if ignores is None:
+        ignores = []
 
-    if finish:
-        return text
-
+    # Validate inputs
+    _check_text(text)
     _check_analyzer_backend(backend)
-    num_workers = _check_num_workers(text, num_workers)
-    max_sentences = _check_type(max_sentences, "max_sentences", int)
-    max_sentences = _check_value(
-        max_sentences, "max_sentences", lambda x: x > 0, "integer value in 1~N"
-    )
-    tolerance = _check_type(tolerance, "tolerance", float)
+    _check_num_workers(num_workers)
+    _check_type("max_sentences", max_sentences, int, (int, type(None)))
+    _check_type("tolerance", tolerance, float, (float, type(None)))
+    _check_type("strip", strip, bool, (bool, type(None)))
+    _check_type("ignores", ignores, list, (list, type(None)))
+    _check_value("max_sentences", max_sentences, range(1, 1000))
 
-    return _run_job(
-        func=partial(
-            _summarize_sentences,
-            backend=backend,
-            max_sentences=max_sentences,
-            tolerance=tolerance,
-            strip=strip,
-            ignores=ignores,
-        ),
-        inputs=text,
-        num_workers=num_workers,
-    )
+    # Determine if input is single text or multiple texts
+    single_text = isinstance(text, str)
+
+    # Convert to list for uniform processing
+    if single_text:
+        texts = [text]
+    else:
+        texts = list(text)
+
+    # Process texts
+    if len(texts) == 1:
+        # Single text - no need for multiprocessing
+        results = [
+            _summarize_sentences(
+                text=texts[0],
+                backend=backend,
+                max_sentences=max_sentences,
+                tolerance=tolerance,
+                strip=strip,
+                ignores=ignores,
+            )
+        ]
+    else:
+        # Multiple texts - use multiprocessing
+        results = _run_job(
+            texts,
+            num_workers,
+            [
+                partial(
+                    _summarize_sentences,
+                    backend=backend,
+                    max_sentences=max_sentences,
+                    tolerance=tolerance,
+                    strip=strip,
+                    ignores=ignores,
+                )
+            ],
+        )
+
+    # Return results
+    if single_text:
+        return results[0]
+    else:
+        return results
 
 
 def _summarize_sentences(
