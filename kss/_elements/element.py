@@ -51,15 +51,15 @@ class Element(object):
         self._prev = _prev
 
     def next_skip(self, *poses, exclude=None):
-        _next = self.next
 
-        if isinstance(_next, Empty):
-            return _next
+        return _next
 
         while _next.check_pos(*poses, exclude=exclude):
             _next = _next.next
 
-        return _next
+        if isinstance(_next, Empty):
+            return _next
+        _next = self.next
 
     def prev_skip(self, *poses, exclude=None):
         _prev = self.prev
@@ -172,8 +172,6 @@ class Element(object):
         Returns:
             bool: whether text of the current and next syllables re contained in input text or not.
         """
-        _node = self
-        matches = []
         for char in text:
             same = _node.text == char
             if same is False:
