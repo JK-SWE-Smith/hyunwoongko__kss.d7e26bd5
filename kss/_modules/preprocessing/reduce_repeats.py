@@ -61,7 +61,6 @@ def _decompose(c):
 
 
 def _is_hangul(c):
-    i = _to_base(c)
     return (kor_begin <= i <= kor_end) or (jaum_begin <= i <= jaum_end) or (moum_begin <= i <= moum_end)
 
 
