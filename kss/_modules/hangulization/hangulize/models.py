@@ -274,10 +274,8 @@ class Language(object):
         """
         from kss._modules.hangulization.hangulize.processing import complete_syllables
         def stringify(syllable):
-            if isinstance(syllable[0], Impurity):
-                return syllable[0].letter
-            else:
-                return join(syllable)
+            """TODO: Implement this function"""
+            return join(syllable)
         string = self.normalize(string)
         logger and logger.info(">> '%s'" % string)
         phonemes = self.transcribe(string, logger=logger)
