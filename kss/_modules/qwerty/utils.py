@@ -62,89 +62,57 @@ def index_of(val, _list):
 
 
 def generate_hangul(*args):
-    return chr(44032 + args[0][0] * 588 + args[0][1] * 28 + args[0][2] + 1)
+    """TODO: Implement this function"""
+    # Handle input
+    if len(args) == 0:
+        return ""
+    
+    if len(args) == 1:
+        if isinstance(args[0], list):
+            lead, vowel_1, vowel_2, tail_1, tail_2 = args[0]
+        else:
+            return args[0]
+    else:
+        lead = args[0] if len(args) > 0 else -1
+        vowel_1 = args[1] if len(args) > 1 else -1
+        vowel_2 = args[2] if len(args) > 2 else -1
+        tail_1 = args[3] if len(args) > 3 else -1
+        tail_2 = args[4] if len(args) > 4 else -1
+    
+    # Handle vowel
+    if vowel_2 != -1:
+        v1 = HANGUL[vowel_1]
+        v2 = HANGUL[vowel_2]
+        key = v1 + v2
+        if key in CONNECTABLE_VOWELS:
+            vowel_index = index_of(CONNECTABLE_VOWELS[key], VOWELS)
+        else:
+            vowel_index = vowel_1
+    else:
+        vowel_index = vowel_1
+    
+    # Handle tail
+    if tail_2 != -1:
+        t1 = HANGUL[tail_1]
+        t2 = HANGUL[tail_2]
+        key = t1 + t2
+        if key in CONNECTABLE_CONSONANTS:
+            tail_index = index_of(CONNECTABLE_CONSONANTS[key], TAILS)
+        else:
+            tail_index = tail_1
+    else:
+        tail_index = tail_1
+    
+    # Return vowel only if lead is -1
+    if lead == -1:
+        return HANGUL[vowel_index]
+    
+    # Generate hangul
+    code = HANGUL_FIRST + lead * 588 + vowel_index * 28 + tail_index + 1
+    return chr(code)
 
 
 def separate_hangul(hangul_text):
     code = ord(hangul_text)
-
-    if HANGUL_FIRST <= code <= HANGUL_LAST:
-        lead = math.floor((code - HANGUL_FIRST) / 588)
-        vowel = math.floor((code - HANGUL_FIRST - lead * 588) / 28)
-        tail = code - HANGUL_FIRST - lead * 588 - vowel * 28 - 1
-        vowel_1, vowel_2, tail_1, tail_2 = vowel, -1, tail, -1
-
-        if vowel == index_of("ㅘ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅏ", HANGUL)
-        elif vowel == index_of("ㅙ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅐ", HANGUL)
-        elif vowel == index_of("ㅚ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅣ", HANGUL)
-        elif vowel == index_of("ㅝ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅓ", HANGUL)
-        elif vowel == index_of("ㅞ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅔ", HANGUL)
-        elif vowel == index_of("ㅟ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅣ", HANGUL)
-        elif vowel == index_of("ㅢ", VOWELS):
-            vowel_1, vowel_2 = index_of("ㅡ", HANGUL), index_of("ㅣ", HANGUL)
-
-        if tail == index_of("ㄳ", TAILS):
-            tail_1, tail_2 = index_of("ㄱ", HANGUL), index_of("ㅅ", HANGUL)
-        elif tail == index_of("ㄵ", TAILS):
-            tail_1, tail_2 = index_of("ㄴ", HANGUL), index_of("ㅈ", HANGUL)
-        elif tail == index_of("ㄶ", TAILS):
-            tail_1, tail_2 = index_of("ㄴ", HANGUL), index_of("ㅎ", HANGUL)
-        elif tail == index_of("ㄺ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㄱ", HANGUL)
-        elif tail == index_of("ㄻ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅁ", HANGUL)
-        elif tail == index_of("ㄼ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅂ", HANGUL)
-        elif tail == index_of("ㄽ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅅ", HANGUL)
-        elif tail == index_of("ㄾ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅌ", HANGUL)
-        elif tail == index_of("ㄿ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅍ", HANGUL)
-        elif tail == index_of("ㅀ", TAILS):
-            tail_1, tail_2 = index_of("ㄹ", HANGUL), index_of("ㅎ", HANGUL)
-        elif tail == index_of("ㅄ", TAILS):
-            tail_1, tail_2 = index_of("ㅂ", HANGUL), index_of("ㅅ", HANGUL)
-
-        if vowel_2 == -1 and vowel != -1:
-            vowel_1 = index_of(VOWELS[vowel], HANGUL)
-        if tail_2 == -1 and tail != -1:
-            tail_1 = index_of(TAILS[tail], HANGUL)
-
-        return [lead, vowel_1, vowel_2, tail_1, tail_2]
-
-    elif CONSONANT_FIRST <= code <= VOWEL_LAST:
-        if index_of(hangul_text, LEADS) > -1:
-            lead = index_of(hangul_text, HANGUL)
-            return [lead, -1, -1, -1, -1]
-
-        elif index_of(hangul_text, VOWELS) > -1:
-            vowel = index_of(hangul_text, VOWELS)
-            vowel_1, vowel_2 = vowel, -1
-            if vowel == index_of("ㅘ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅏ", HANGUL)
-            elif vowel == index_of("ㅙ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅐ", HANGUL)
-            elif vowel == index_of("ㅚ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅗ", HANGUL), index_of("ㅣ", HANGUL)
-            elif vowel == index_of("ㅝ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅓ", HANGUL)
-            elif vowel == index_of("ㅞ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅔ", HANGUL)
-            elif vowel == index_of("ㅟ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅜ", HANGUL), index_of("ㅣ", HANGUL)
-            elif vowel == index_of("ㅢ", VOWELS):
-                vowel_1, vowel_2 = index_of("ㅡ", HANGUL), index_of("ㅣ", HANGUL)
-
-            if vowel_2 == -1:
-                vowel_1 = index_of(VOWELS[vowel], HANGUL)
-
-            return [-1, vowel_1, vowel_2, -1, -1]
 
     return [-1, -1, -1, -1, -1]
