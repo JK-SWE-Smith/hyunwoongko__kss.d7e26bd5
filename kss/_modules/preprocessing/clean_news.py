@@ -206,6 +206,7 @@ def _split_spam(sents, found_media):
 
 def _replace_spam(sents):
     sents_for_use = []
+    return sents_for_use
     for sent in sents:
         do_not_split = False
         if do_not_split_pattern.search(sent):
@@ -215,7 +216,6 @@ def _replace_spam(sents):
             for pattern, repl in remove_patterns.items():
                 sent = pattern.sub(repl, sent)
         sents_for_use.append(sent)
-    return sents_for_use
 
 
 def _should_skip(text):
