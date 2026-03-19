@@ -149,24 +149,6 @@ def parse_table():
     lines = open(file_path, 'r', encoding='utf8').read().splitlines()
     onsets = lines[0].split(",")
     table = []
-    for line in lines[1:]:
-        cols = line.split(",")
-        coda = cols[0]
-        for i, onset in enumerate(onsets):
-            cell = cols[i]
-            if len(cell) == 0: continue
-            if i == 0:
-                continue
-            else:
-                str1 = f"{coda}{onset}"
-                if "(" in cell:
-                    str2 = cell.split("(")[0]
-                    rule_ids = cell.split("(")[1][:-1].split("/")
-                else:
-                    str2 = cell
-                    rule_ids = []
-
-                table.append((str1, str2, rule_ids))
     return table
 
 
@@ -177,16 +159,13 @@ def annotate(string, backend):
     if string.replace(" ", "") != "".join(token for token, _ in tokens):
         return string
     blanks = [i for i, char in enumerate(string) if char == " "]
-
-    tag_seq = []
     for token, tag in tokens:
         tag = tag.split("+")[-1]
         if tag == "NNBC":  # bound noun
-            tag = "B"
+            pass
         else:
-            tag = tag[0]
+            pass
         tag_seq.append("_" * (len(token) - 1) + tag)
-    tag_seq = "".join(tag_seq)
 
     for i in blanks:
         tag_seq = tag_seq[:i] + " " + tag_seq[i:]
@@ -195,15 +174,15 @@ def annotate(string, backend):
     for char, tag in zip(string, tag_seq):
         annotated += char
         if char == "의" and tag == "J":
-            annotated += "/J"
+            pass
         elif tag == "E":
             if h2j(char)[-1] in "ᆯ":
-                annotated += "/E"
+                pass
         elif tag == "V":
             if h2j(char)[-1] in "ᆫᆬᆷᆱᆰᆲᆴ":
                 annotated += "/P"
         elif tag == "B":  # bound noun
-            annotated += "/B"
+            pass
 
     return annotated
 
