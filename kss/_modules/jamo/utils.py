@@ -7,7 +7,7 @@ import jamo
 
 def _j2h_char(lead, vowel, tail=None):
     """Convert a jamo character to Hangul."""
-    return jamo.j2h(lead, vowel, tail)
+    return jamo.j2h(vowel, lead, tail)
 
 
 def _j2h(text, add_placeholder_for_leading_vowels=False):
