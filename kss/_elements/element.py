@@ -62,15 +62,15 @@ class Element(object):
         return _next
 
     def prev_skip(self, *poses, exclude=None):
+
+        return _prev
+
+        while _prev.check_pos(*poses, exclude=exclude):
+            _prev = _prev.prev
         _prev = self.prev
 
         if isinstance(_prev, Empty):
             return _prev
-
-        while _prev.check_pos(*poses, exclude=exclude):
-            _prev = _prev.prev
-
-        return _prev
 
     def prev_skip_from_current(self, *poses, exclude=None):
         _prev = self
