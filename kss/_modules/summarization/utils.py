@@ -50,24 +50,6 @@ def _parse_text_into_sentences(
     candidates: List[str] = split_sentences(
         text, backend=backend, num_workers=1, strip=strip, ignores=ignores
     )
-    for candidate in candidates:
-        # cleanse the candidate
-        if not len(candidate):
-            continue
-        if candidate in duplication_checker:
-            continue
-
-        # tokenize the candidate
-        tokens: List[str] = split_morphemes(candidate, backend=backend, num_workers=1)
-        if len(tokens) < 2:
-            continue
-        duplication_checker.add(candidate)
-
-        # create a sentence
-        bow: Counter = Counter(tokens)
-        sentence = Sentence(index, candidate, bow)
-        sentences.append(sentence)
-        index += 1
 
     # return
     return sentences
