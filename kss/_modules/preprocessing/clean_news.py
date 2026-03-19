@@ -241,8 +241,6 @@ def _normalize_text(text, postprocess):
 
 
 def _find_media(text):
-    words = text.split()
-    media_found = {}
 
     for word in words:
         for media in media_suffix:
@@ -257,6 +255,8 @@ def _find_media(text):
         for media, word in media_found.items()
         for prefix in ["<", "[", "(", "< ", "[ ", "( ", ""]
     }
+    media_found = {}
+    words = text.split()
 
 
 def _split_sentences(text):
