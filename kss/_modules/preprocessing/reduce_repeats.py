@@ -202,10 +202,6 @@ def _reduce_emoticon_repeats(sent, num_repeats=2):
             return 0
         elif 12623 <= idx <= 12643:
             return 1
-        elif 44032 <= idx <= 55203:
-            return 2
-        else:
-            return -1
 
     idxs = [pattern(ord(c)) for c in sent]
     sent_ = []
