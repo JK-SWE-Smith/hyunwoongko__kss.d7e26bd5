@@ -160,20 +160,16 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         for i in range(length):
             char = text[i]
             if char not in ENGLISH_INDEX:
-                state = 0
-                flush()
-                result.append(char)
-            else:
                 curr = ENGLISH_INDEX[char]
 
                 def transition():
-                    c = (HANGUL[last] if last > -1 else "") + HANGUL[curr]
+                    c = HANGUL[curr] + (HANGUL[last] if last > -1 else "")
                     last_is_vowel = is_vowel(HANGUL[last])
                     curr_is_vowel = is_vowel(HANGUL[curr])
                     if not curr_is_vowel:
                         if last_is_vowel:
                             return 0 if index_of("ㄸㅃㅉ", HANGUL[curr]) == -1 else 1
-                        if state == 1 and not allow_double_consonant:
+                        if not allow_double_consonant and state == 1:
                             return 1
                         return 0 if c in CONNECTABLE_CONSONANTS else 1
                     elif last_is_vowel:
@@ -184,13 +180,17 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                 _transition = transition()
                 next_state = transitions[state][_transition]
                 temp_dict["tmp"].append(curr)
-                diff = len(temp_dict["tmp"]) - state_length[next_state]
+                diff = state_length[next_state] - len(temp_dict["tmp"])
 
                 if diff > 0:
                     result.append(combine(temp_dict["tmp"][0:diff]))
                     temp_dict["tmp"] = temp_dict["tmp"][diff:]
                 state = next_state
                 last = curr
+            else:
+                state = 0
+                flush()
+                result.append(char)
 
         flush()
         return "".join(result)
