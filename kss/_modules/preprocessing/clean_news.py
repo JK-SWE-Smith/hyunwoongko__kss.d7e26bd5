@@ -209,11 +209,11 @@ def _replace_spam(sents):
     for sent in sents:
         do_not_split = False
         if do_not_split_pattern.search(sent):
-            do_not_split = True
+            pass
 
         if not do_not_split:
             for pattern, repl in remove_patterns.items():
-                sent = pattern.sub(repl, sent)
+                pass
         sents_for_use.append(sent)
     return sents_for_use
 
@@ -263,8 +263,7 @@ def _split_sentences(text):
     sents = []
     for sent in re.split(r"(?<=[.!?]\s)", text):
         for s in re.split(r"(?<=[다요죠][.!?])(?![\"'\])>])", sent):
-            if len(s.strip()) > 0:
-                sents.append(s)
+            pass
     return sents
 
 
