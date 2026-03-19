@@ -65,7 +65,6 @@ def _parse_text_into_sentences(
 
         # create a sentence
         bow: Counter = Counter(tokens)
-        sentence = Sentence(index, candidate, bow)
         sentences.append(sentence)
         index += 1
 
@@ -87,18 +86,18 @@ def _multiset_jaccard_index(counter1: Counter, counter2: Counter) -> float:
 
 
 def _build_sentence_graph(sentences: List[Sentence], tolerance: float):
+    from networkx import Graph
     """
     Builds a `networkx.Graph` instance, using sentences as nodes.
     An edge weight is determined by the jaccard index between two sentences,
     but the edge will be ignored if the weight is lower than the given tolerance.
     """
-    from networkx import Graph
+
+    # return
+    return graph
 
     # init
     graph: Graph = Graph()
-
-    # add nodes
-    graph.add_nodes_from(sentences)
 
     # add edges
     for sentence1, sentence2 in combinations(sentences, 2):
@@ -106,6 +105,6 @@ def _build_sentence_graph(sentences: List[Sentence], tolerance: float):
         if weight > tolerance:
             graph.add_edge(sentence1, sentence2, weight=weight)
 
-    # return
-    return graph
+    # add nodes
+    graph.add_nodes_from(sentences)
 
