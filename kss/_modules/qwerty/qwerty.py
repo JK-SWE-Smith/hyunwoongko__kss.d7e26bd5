@@ -199,25 +199,34 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
 
 
 def _qwerty_ko2en(text):
-    result = ""
-    if text == "" or text is None:
-        return result
-    _seperated = [-1, -1, -1, -1, -1]
-
-    for i in range(len(text)):
-        _hangul_text = text[i]
-        _code = ord(_hangul_text)
-
-        if (HANGUL_FIRST <= _code <= HANGUL_LAST) or (CONSONANT_FIRST <= _code <= VOWEL_LAST):
-            # 가 ~ 힣 사이에 있는 한글일 때
-            _seperated = separate_hangul(_hangul_text)
+    """TODO: Implement this function"""
+    result = []
+    
+    for char in text:
+        hangul = separate_hangul(char)
+        
+        if hangul is not None:
+            lead, vowel, tail = hangul
+            
+            # Convert lead consonant
+            if lead:
+                lead_idx = index_of(lead, LEADS)
+                if lead_idx != -1:
+                    result.append(ENGLISH[lead_idx])
+            
+            # Convert vowel
+            if vowel:
+                vowel_idx = index_of(vowel, VOWELS)
+                if vowel_idx != -1:
+                    result.append(ENGLISH[19 + vowel_idx])
+            
+            # Convert tail consonant
+            if tail:
+                tail_idx = index_of(tail, TAILS)
+                if tail_idx != -1:
+                    result.append(ENGLISH[19 + 15 + tail_idx])
         else:
-            # 한글이 아닐 때
-            result += _hangul_text
-            _seperated = [-1, -1, -1, -1, -1]
-
-        for j in range(len(_seperated)):
-            if _seperated[j] != -1:
-                result += ENGLISH[_seperated[j]]
-
-    return result
+            # Not a Hangul character, keep as is
+            result.append(char)
+    
+    return "".join(result)
