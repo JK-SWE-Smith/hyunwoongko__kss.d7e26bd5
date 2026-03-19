@@ -102,27 +102,6 @@ def translate_syllable(previous, current):
 def _split_hanja(text):
     """주어진 문장을 한자로 된 구역과 그 이외의 문자로 된 구역으로 분리"""
 
-    # TODO: Can we make this a bit prettier?
-    if len(text) == 0:
-        yield text
-    else:
-        ch = text[0]
-        bucket = [ch]
-        prev_state = is_hanja(ch)
-
-        for ch in text[1:]:
-            state = is_hanja(ch)
-
-            if prev_state != state:
-                yield "".join(bucket)
-                bucket = [ch]
-            else:
-                bucket.append(ch)
-
-            prev_state = state
-
-        yield "".join(bucket)
-
 
 def split_hanja(text):
     """Splits a given text into hanja and non-hanja parts."""
@@ -163,14 +142,20 @@ def translate_word(word, prev, format_string):
     :param word: Word to be translated
     :param prev: Preceeding word
     """
-    prev_char = prev[-1] if prev else " "
-    buf = []
-    for c in word:
-        new_char = translate_syllable(prev_char, c)
-        buf.append(new_char)
-        prev_char = new_char
-    translated = "".join(buf)
-
+    translated = ""
+    prev_char = None
+    
+    # If there is a previous word, use its last character for 두음법칙
+    if prev is not None and len(prev) > 0:
+        prev_char = prev[-1]
+    
+    for ch in word:
+        if is_hanja(ch):
+            translated += translate_syllable(prev_char, ch)
+        else:
+            translated += ch
+        prev_char = ch
+    
     return format_string.format(word=word, translated=translated)
 
 
