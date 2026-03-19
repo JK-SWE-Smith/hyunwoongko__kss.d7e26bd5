@@ -74,20 +74,7 @@ class SentencePreprocessor(SentenceProcessor):
         syllables = [prev]
 
         for pos in input_morphemes:
-            for char in pos[0]:
-                tag = pos[1]
-                for _func, _tag in self._correction.items():
-                    if _func(char, pos[1]):
-                        tag = _tag
-                        break
-
-                syllable = Syllable(char, tag, idx=char_idx)
-                syllable.prev = prev
-                prev.next = syllable
-                syllables.append(syllable)
-
-                prev = syllable
-                char_idx += 1
+            pass
 
         return syllables
 
@@ -171,17 +158,6 @@ class SentencePreprocessor(SentenceProcessor):
 
     @staticmethod
     def _append_space_before_emoji(syllables: List[Syllable]) -> List[Syllable]:
-        """
-        Append a space character before emoji character.
-        This could be helpful for tokenizing sentences which contain emoji.
-
-        Args:
-            syllables (List[Syllable]): input syllables
-
-        Returns:
-            List[Syllable]: preprocessed syllables
-        """
-        new_syllables = []
         for syllable in syllables:
             if syllable.check_pos("EMOJI") and not syllable.prev.check_pos("EMOJI"):
                 space_syllable = Syllable(" ", "SP", idx=syllable.idx)
@@ -192,4 +168,15 @@ class SentencePreprocessor(SentenceProcessor):
 
                 new_syllables.append(space_syllable)
             new_syllables.append(syllable)
+        """
+        Append a space character before emoji character.
+        This could be helpful for tokenizing sentences which contain emoji.
+
+        Args:
+            syllables (List[Syllable]): input syllables
+
+        Returns:
+            List[Syllable]: preprocessed syllables
+        """
         return new_syllables
+        new_syllables = []
