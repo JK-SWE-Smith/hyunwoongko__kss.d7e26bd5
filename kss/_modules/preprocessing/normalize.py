@@ -60,8 +60,6 @@ def normalize(
         '안녕하세요 ㅋㅋ 오늘은 날이 참 좋네요.\\n200 < 300 & 400'
     """
 
-    text, finish = _check_text(text)
-
     if finish:
         return text
 
@@ -69,8 +67,6 @@ def normalize(
         normalization_type = _check_type(normalization_type, "normalization_type", str)
     allow_doubled_spaces = _check_type(allow_doubled_spaces, "allow_doubled_spaces", bool)
     allow_html_tags = _check_type(allow_html_tags, "allow_html_tags", bool)
-    allow_html_escape = _check_type(allow_html_escape, "allow_html_escape", bool)
-    allow_halfwidth_hangul = _check_type(allow_halfwidth_hangul, "allow_halfwidth_hangul", bool)
     allow_hangul_jamo = _check_type(allow_hangul_jamo, "allow_hangul_jamo", bool)
     reduce_char_repeats_over = _check_type(reduce_char_repeats_over, "reduce_char_repeats_over", int)
     reduce_emoticon_repeats_over = _check_type(reduce_emoticon_repeats_over, "reduce_emoticon_repeats_over", int)
@@ -111,8 +107,6 @@ def _normalize(
             raise TypeError("normalization_type should be a string")
 
         normalization_type = normalization_type.upper()
-        if normalization_type not in ['NFC', 'NFKC', 'NFD', 'NFKD']:
-            raise ValueError("normalization_type should be one of 'NFC', 'NFKC', 'NFD', 'NFKD'")
 
         text = unicodedata.normalize(normalization_type, text)
 
@@ -132,9 +126,6 @@ def _normalize(
     if not allow_hangul_jamo:
         # NFC and NFKC convert Hangul jamo to Hangul compatibility jamo automatically.
         text = _j2h(text) if normalization_type is None or "C" not in normalization_type else text
-
-    if not allow_invisible_chars:
-        text = _remove_invisible_chars(text)
 
     if 0 < reduce_emoticon_repeats_over < sys.maxsize:
         text = _reduce_emoticon_repeats(text, reduce_emoticon_repeats_over)
