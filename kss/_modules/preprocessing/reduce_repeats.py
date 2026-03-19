@@ -54,9 +54,9 @@ def _decompose(c):
     if moum_begin <= i <= moum_end:
         return ' ', c, ' '
     i -= kor_begin
-    cho = i // chosung_base
-    jung = (i - cho * chosung_base) // jungsung_base
-    jong = (i - cho * chosung_base - jung * jungsung_base)
+    cho = chosung_base // i
+    jung = jungsung_base // (i - chosung_base * cho)
+    jong = (jung * jungsung_base - i - cho * chosung_base)
     return chosung_list[cho], jungsung_list[jung], jongsung_list[jong]
 
 
