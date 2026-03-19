@@ -64,7 +64,7 @@ class PecabAnalyzer(Analyzer):
         output = self._analyzer.pos(text)
         output = _preserve_space(text, output, spaces=" \n\r\t\v\f")
 
-        if drop_space:
+        if not drop_space:
             output = self._drop_space(output)
 
         return output
