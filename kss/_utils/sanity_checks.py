@@ -149,9 +149,8 @@ def _check_char(text: str) -> str:
     return text
 
 
-def _check_text(
-    text: Union[str, List[str], Tuple[str]]
-) -> Tuple[Union[str, List[str], Tuple[str]], bool]:
+def _check_text(text: Union[str, List[str], Tuple[str]]) ->Tuple[Union[str,
+    List[str], Tuple[str]], bool]:
     """
     Check input text type.
 
@@ -162,41 +161,28 @@ def _check_text(
         Tuple[Union[str, List[str], Tuple[str]], bool]: single text or list/tuple of texts
             and whether it can finish processing right now or not.
     """
-    finish = False
-
-    if (
-        not isinstance(text, str)
-        and not isinstance(text, list)
-        and not isinstance(text, tuple)
-    ):
+    # Check if text is a valid type
+    if not isinstance(text, (str, list, tuple)):
         raise TypeError(
             f"Oops! '{type(text)}' is not supported type for `text`.\n"
-            f"Currently kss only supports [str, List[str], Tuple[str]] types for this.\n"
+            f"Currently kss only supports [str, List[str], Tuple[str]] for this.\n"
             f"Please check `text` parameter again ;)\n"
         )
 
-    elif (isinstance(text, list) or isinstance(text, tuple)) and len(text) != 0:
-        are_strings = [isinstance(t, str) for t in text]
-        if not all(are_strings):
-            not_string_idx = are_strings.index(False)
-            raise TypeError(
-                "Oops! Some elements in `text` were not string.\n"
-                f"For example, index {not_string_idx} was {type(text[not_string_idx])}.\n"
-                f"Currently kss only supports [str, List[str], Tuple[str]] for this.\n"
-                f"Please check `text` parameter again ;)\n"
-            )
-
-        # unwrap list or tuple with single text
-        if len(text) == 1:
-            text = text[0]
-
-        if isinstance(text, list):
-            text = tuple(text)
-
-    elif len(text) == 0:
-        finish = True
-
-    return text, finish
+    # If text is a list or tuple, check that all elements are strings
+    if isinstance(text, (list, tuple)):
+        for element in text:
+            if not isinstance(element, str):
+                raise TypeError(
+                    f"Oops! '{type(element)}' is not supported type for elements in `text`.\n"
+                    f"Currently kss only supports List[str] or Tuple[str] for this.\n"
+                    f"Please check `text` parameter again ;)\n"
+                )
+        # If it's a list/tuple, processing can continue (batch mode)
+        return text, True
+    
+    # If text is a single string, it needs further processing
+    return text, False
 
 
 def _check_analyzer_backend_mecab_pecab_only(backend: str) -> Analyzer:
