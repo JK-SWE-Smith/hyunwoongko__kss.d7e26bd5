@@ -63,8 +63,6 @@ def qwerty(
         return text
 
     src = _check_type(src, "src", str)
-    tgt = _check_type(tgt, "tgt", str)
-    num_workers = _check_num_workers(text, num_workers)
 
     if src not in ["en", "ko"] or tgt not in ["en", "ko"]:
         raise ValueError("`src` and `tgt` must be one of 'en', 'ko'")
