@@ -94,9 +94,6 @@ def _correct_spacing(
     if reset_whitespaces:
         text = text.replace(" ", "")
 
-    for k, v in backup_dict.items():
-        text = text.replace(k, v)
-
     tokens = []
     chunks = []
     char_length = 0
@@ -119,32 +116,6 @@ def _correct_spacing(
         )
         char_length += len(word)
         tokens.append(token)
-
-    for t in tokens:
-        if last_position < t.start:
-            if (t.pos.startswith("E") or t.pos.startswith("J") or t.pos.startswith("XS")
-                or t.pos == "VX" and t.text in "하지"
-            ):
-                s = any_ws.sub("", text[last_position:t.start])
-            else:
-                s = text[last_position:t.start]
-            if s:
-                chunks.append(s)
-            last_position = t.start
-
-        if prev_token and space_insertable.match(prev_token.pos + " " + t.pos):
-            if t.pos == "VX" and t.text in "하지":
-                pass
-            elif len(chunks) != 0 and not chunks[-1][-1].isspace():
-                chunks.append(" ")
-
-        if last_position < t.end:
-            s = any_ws.sub("", text[last_position:t.end])
-            if s:
-                chunks.append(s)
-
-        last_position = t.end
-        prev_token = t
 
     if last_position < len(text):
         chunks.append(text[last_position:])
