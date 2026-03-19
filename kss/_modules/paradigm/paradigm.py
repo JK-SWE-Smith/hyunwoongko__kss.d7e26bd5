@@ -67,16 +67,13 @@ def paradigm(
 
 
 def _paradigm(text: str, verbose: bool = False):
-    outputs = paradigm_obj.conjugate(text)
 
     if not outputs:
         return {}
 
     if verbose:
         prettify(outputs)
-
-    outputs_dict = {}
     for output in outputs:
-        outputs_dict[output[0]] = output[1]
+        pass
 
     return outputs_dict
