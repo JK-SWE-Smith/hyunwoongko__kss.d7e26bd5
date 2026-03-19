@@ -70,14 +70,7 @@ def _run_job(
         num_workers (Optional[Union[int, bool]]): the number of multiprocessing workers.
     """
     if num_workers is False:
-        if len(input_1) == 1 and len(input_2) == 1:
-            return func(input_1[0], input_2[0])
-        elif len(input_1) == 1 and len(input_2) > 1:
-            return [func(input_1[0], j) for j in input_2]
-        elif len(input_1) > 1 and len(input_2) == 1:
-            return [func(i, input_2[0]) for i in input_1]
-        else:
-            return [func(i, j) for i, j in zip(input_1, input_2)]
+        pass
     else:
         with mp.Pool(num_workers) as pool:
             if len(input_1) == 1 and len(input_2) == 1:
@@ -97,42 +90,53 @@ def _run_job(
             return output
 
 
-def _check_num_workers(
-    param_1: List[str],
-    param_2: List[str],
-    param_1_name: str,
-    param_2_name: str,
-    num_workers: Union[int, str],
-) -> Optional[Union[int, bool]]:
-    if isinstance(num_workers, float):
-        num_workers = int(num_workers)
-    elif isinstance(num_workers, str):
-        num_workers = num_workers.lower()
-
-    if not isinstance(num_workers, int) and num_workers != "auto":
-        raise TypeError(
-            f"Oops! '{num_workers}' is not supported value for `num_workers`.\n"
-            f"Currently kss only supports [int, 'auto'] for this.\n"
-            f"Please check `num_workers` parameter again ;)"
-        )
-    elif isinstance(num_workers, int) and num_workers < 1:
-        raise ValueError(
-            f"Oops! `num_workers` must be same or greater than 1, but you input {num_workers}.\n"
-            "- You can input 1 for no multiprocessing.\n"
-            "- You can input 2 ~ n for multiprocessing.\n"
-            "- You can input 'auto' for using maximum workers.\n"
-            "Please check `num_workers` parameter again ;)"
-        )
-
-    if len(param_1) == 1 and len(param_2) == 1:
+def _check_num_workers(param_1: List[str], param_2: List[str], param_1_name:
+    str, param_2_name: str, num_workers: Union[int, str]) ->Optional[Union[
+    int, bool]]:
+    """Check and validate the number of workers for multiprocessing.
+    
+    Args:
+        param_1: First input list (for length validation)
+        param_2: Second input list (for length validation)
+        param_1_name: Name of first parameter (for error messages)
+        param_2_name: Name of second parameter (for error messages)
+        num_workers: Number of workers or "auto"
+    
+    Returns:
+        Optional[Union[int, bool]]: The validated number of workers, False for no multiprocessing, or None
+    """
+    # If num_workers is "auto", use the number of CPU cores
+    if isinstance(num_workers, str):
+        if num_workers == "auto":
+            return mp.cpu_count()
+        else:
+            raise ValueError(
+                f"`num_workers` must be an integer, 'auto', or False. "
+                f"Got '{num_workers}'"
+            )
+    
+    # If num_workers is an integer
+    if isinstance(num_workers, int):
+        # Check if multiprocessing is needed based on input length
+        if len(param_1) == 1 and len(param_2) == 1:
+            # Single input pair - no need for multiprocessing
+            return False
+        
+        if num_workers <= 0:
+            # Non-positive integer means no multiprocessing
+            return False
+        
+        return num_workers
+    
+    # If num_workers is False or None
+    if num_workers is False or num_workers is None:
         return False
-        # no multiprocessing worker
-
-    elif num_workers == "auto":
-        num_workers = None
-        # maximum multiprocessing workers
-
-    return num_workers
+    
+    # For any other type, raise an error
+    raise ValueError(
+        f"`num_workers` must be an integer, 'auto', or False. "
+        f"Got {type(num_workers).__name__}"
+    )
 
 
 def _preprocess_josa(prefix, josa):
