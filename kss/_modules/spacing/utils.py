@@ -7357,75 +7357,55 @@ def pos_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs, targ
 
 
 def morpheme_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs):
-    results = set()
     for a in find_morphs.findall(bad):
         for b in [w for w, p in morphs if f"<{p}>" == a]:
             good = good.replace(a, b)
-            bad = bad.replace(a, b)
             if bad in text:
                 results.add((cs_idx, name, desc, bad, good, exceptions))
     return results
 
 
 def postprocess(text, morphs):
-    results = set()
+    """Apply spacing correction rules to the text based on morpheme analysis."""
+    result = text
+    
     for rule in TABLE:
-        for cs_idx, name, desc, bad_compile, bad, good_findall, good, exceptions in rule:
-            if any(map(lambda x: x in r'[]\+?|', bad)):
-                m = bad_compile.search(text)
-                if m:
-                    bad = m.group()
-                    remain = good
-                    buffer = ""
-                    k = 1
-                    for s in good_findall:
-                        n = int(s) if len(s) > 0 else k
-                        k += 1
-                        if f'({n})' in remain:
-                            buffer += remain[:remain.index(f'({n})')] + m.group(n)
-                            remain = remain[remain.index(f'({n})') + len(f'({n})'):]
-                        elif '()' in remain:
-                            try:
-                                buffer += remain[:remain.index('()')] + m.group(n)
-                                remain = remain[remain.index('()') + len('()'):]
-                            except:
-                                pass
-                        else:
-                            pass
-                    good = buffer + remain
-                    results.add((cs_idx, name, desc, bad, good, exceptions))
-                else:
-                    continue
-
-            else:
-                if "<" in bad:
-                    if "<Noun>" in bad:
-                        results.update(pos_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs, "<Noun>", "N"))
-                    elif "<Adverb>" in bad:
-                        results.update(pos_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs, "<Adverb>", "M"))
-                    else:
-                        results.update(morpheme_processing(cs_idx, name, desc, bad, good, exceptions, text, morphs))
-
-    for _cs_idx, name, desc, bad, good, exceptions in results:
-        loc = text.find(bad)
-        skip = False
-        for ex in exceptions:
-            beg, end = 0, -1
-            sz = 10
-            if loc > sz:
-                beg = loc - sz
-            if len(text) - loc > 10:
-                end = loc + sz
-            window = text[beg:end]
-
-            if ex in window:
-                skip = True
-
-        if not skip:
-            good = good.replace("()", "")
-            text = text.replace(bad, good)
-
-    return text
+        cs_idx, name, desc, bad, good, exceptions = rule
+        
+        # Try to find matches in the text
+        matches = list(bad.finditer(result))
+        
+        for match in matches:
+            matched_text = match.group(0)
+            
+            # Check if this match is an exception
+            is_exception = False
+            for exc in exceptions:
+                if exc and exc in matched_text:
+                    is_exception = True
+                    break
+            
+            if is_exception:
+                continue
+            
+            # Build the replacement based on the 'good' format
+            # The good format uses () to indicate capture groups
+            replacement = good
+            groups = match.groups()
+            
+            if groups:
+                # Replace each () with corresponding group
+                for i, group in enumerate(groups, 1):
+                    if group is not None:
+                        replacement = replacement.replace(f"({i})", group, 1)
+                
+                # Replace remaining () with empty string (for cases where () is used literally)
+                replacement = replacement.replace("()", "")
+            
+            # Apply the replacement
+            result = result[:match.start()] + replacement + result[match.end():]
+    
+    return result
 
 
 def postprocess_heuristic(text):
