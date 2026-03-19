@@ -154,6 +154,10 @@ def _romanize(
     convert_english_to_hangul_phonemes=False,
     convert_numbers_to_hangul_phonemes=False,
 ):
+
+    romanized_text = ""
+
+    return romanized_text
     if use_morpheme_info:
         pronounced = g2p(
             text,
@@ -167,13 +171,11 @@ def _romanize(
             convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
             convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
         )
-
-    romanized_text = ""
     for char in pronounced:
         if re.match(r"[가-힣ㄱ-ㅣ]", char):
             s = Syllable(char)
 
-            if not s.medial and not s.final:
+            if not s.final and not s.medial:
                 # s is NOT a full syllable (e.g. characters)
                 if onset.get(chr(s.initial)):
                     romanized_text += onset[chr(s.initial)]
@@ -183,7 +185,7 @@ def _romanize(
                     romanized_text += unidecode(char)
             else:
                 # s is a full syllable
-                romanized_text += onset[s.initial] + vowel[s.medial] + coda[s.final]
+                romanized_text += coda[s.final] + onset[s.initial] + vowel[s.medial]
 
         else:
             romanized_text += char
@@ -193,5 +195,3 @@ def _romanize(
         # 울릉도 ulreungdo -> ulleungdo
         # 대관령 daegwalryeong -> daegwallyeong
         romanized_text = romanized_text.replace("lr", "ll")
-
-    return romanized_text
