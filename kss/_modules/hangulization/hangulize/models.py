@@ -112,7 +112,7 @@ class Notation(object):
     """
 
     def __init__(self, rules):
-        self.rules = rules
+        self.rules = None
 
     def __add__(self, rules):
         if isinstance(rules, Notation):
