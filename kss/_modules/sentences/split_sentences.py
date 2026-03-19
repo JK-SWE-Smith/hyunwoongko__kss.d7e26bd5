@@ -109,16 +109,10 @@ def split_sentences(
 
 
 @lru_cache(maxsize=500)
-def _split_sentences(
-    text: Union[str, Tuple[Syllable]],
-    backend: Analyzer,
-    strip: bool,
-    postprocess: bool = True,
-    recursion: int = 0,
-    return_morphemes: bool = False,
-    preprocessor: SentencePreprocessor = preprocessors[()],
-    postprocessor: SentencePostprocessor = postprocessors[()],
-):
+def _split_sentences(text: Union[str, Tuple[Syllable]], backend: Analyzer,
+    strip: bool, postprocess: bool=True, recursion: int=0, return_morphemes:
+    bool=False, preprocessor: SentencePreprocessor=preprocessors[()],
+    postprocessor: SentencePostprocessor=postprocessors[()]):
     """
     Split texts into sentences.
 
@@ -135,97 +129,51 @@ def _split_sentences(
     Returns:
         List[str]: outputs of sentence splitting.
     """
-
-    embracing = EmbracingProcessor()
-
-    # 1. analyze morphemes
-    if isinstance(text, str):
-        backup_sentence = preprocessor.backup(text)
-        morphemes = backend.pos(backup_sentence, drop_space=False)
-        syllables = preprocessor.preprocess(morphemes)
-    elif isinstance(text, tuple) and len(text) > 0 and isinstance(text[0], Syllable):
-        syllables = text
-    elif isinstance(text, tuple) and len(text) == 0:
-        syllables = tuple()
-    else:
-        raise ValueError("Wrong data type input for `_split_sentences`.")
-
-    # 2. define variables used for splitting
-    output_sentences = []
-    current_sentence_syllables = []
-    prev_embracing_mode = False
-    split_mode = False
-
-    # 3. split sentences
-    for idx, syllable in enumerate(syllables):
-        sent_idx = len(output_sentences)
-        splitter = SentenceSplitter(syllable)
-        syllable_added = False
-        embracing.process(idx, sent_idx, syllable)
-        current_embracing_mode = not embracing.empty()
-
-        if split_mode is False:
-            if splitter.check_split_right_now():
-                output_sentences.append(current_sentence_syllables)
-                current_sentence_syllables = [syllable]
-                syllable_added = True
-
-            else:
-                if backend._backend == "character":
-                    split_mode = splitter._sf()
-                else:
-                    split_mode = splitter.check_split_start()
-
-        else:
-            end_split, end_split_exception = splitter.check_split_end()
-            embracing.update_index(idx, sent_idx, syllable)
-
-            if end_split is True:
-                split_mode = False
-
-                if current_embracing_mode is False and prev_embracing_mode is True:
-                    current_sentence_syllables.append(syllable)
-                    output_sentences.append(current_sentence_syllables)
-                    current_sentence_syllables = []
-                    syllable_added = True
-
-                else:
-                    if prev_embracing_mode is False:
-                        output_sentences.append(current_sentence_syllables)
-                        current_sentence_syllables = []
-                    else:
-                        split_mode = end_split_exception
-
-        if not syllable_added:
-            current_sentence_syllables.append(syllable)
-
-        prev_embracing_mode = current_embracing_mode
-
-    if len(current_sentence_syllables) != 0:
-        output_sentences.append(current_sentence_syllables)
-
-    # 4. realign wrong quotes and brackets
-    if recursion < 10:
-        output_sentences = embracing.realign(
-            input_sentences=syllables,
-            output_sentences=output_sentences,
-            func=partial(
-                _split_sentences,
+    # Handle tuple of Syllable objects
+    if isinstance(text, tuple):
+        text = "".join([syllable.syllable for syllable in text])
+    
+    # Preprocess the text
+    text = preprocessor.preprocess(text)
+    
+    # Split the text into sentences
+    splitter = SentenceSplitter(backend=backend)
+    sentences = splitter.split(text)
+    
+    # Process embracing characters (brackets, quotes, etc.)
+    embracing_processor = EmbracingProcessor()
+    sentences = embracing_processor.process(sentences)
+    
+    # Postprocess the sentences
+    if postprocess:
+        sentences = postprocessor.postprocess(sentences)
+    
+    # Handle recursion for complex cases
+    if recursion > 0:
+        _sentences = []
+        for sentence in sentences:
+            _sentence = _split_sentences(
+                text=sentence,
                 backend=backend,
                 strip=strip,
-                return_morphemes=False,
-                postprocess=False,
-                recursion=recursion + 1,
-            ),
-        )
-
-    # 5. postprocess
-    if postprocess is True:
-        output_sentences = postprocessor.postprocess(output_sentences, strip)
-        output_sentences = [postprocessor.restore(s, text) for s in output_sentences]
-
-    if return_morphemes and isinstance(text, str):
-        morphs_with_spaces = _reset_spaces(" ".join(output_sentences), morphemes)
-        return output_sentences, morphs_with_spaces
-    else:
-        return output_sentences
+                postprocess=postprocess,
+                recursion=recursion - 1,
+                return_morphemes=return_morphemes,
+                preprocessor=preprocessor,
+                postprocessor=postprocessor,
+            )
+            _sentences.extend(_sentence)
+        sentences = _sentences
+    
+    # Return morphemes if requested
+    if return_morphemes:
+        sentences = [backend.analyze(sentence) for sentence in sentences]
+    elif strip:
+        # Strip and reset spaces
+        sentences = [sentence.strip() for sentence in sentences]
+        sentences = [_reset_spaces(sentence) for sentence in sentences]
+    
+    # Filter out empty sentences
+    sentences = [sentence for sentence in sentences if sentence]
+    
+    return sentences
