@@ -98,9 +98,7 @@ def _correct_spacing(
         text = text.replace(k, v)
 
     tokens = []
-    chunks = []
     char_length = 0
-    last_position = 0
     prev_token = None
 
     morphs = split_morphemes(
@@ -130,7 +128,6 @@ def _correct_spacing(
                 s = text[last_position:t.start]
             if s:
                 chunks.append(s)
-            last_position = t.start
 
         if prev_token and space_insertable.match(prev_token.pos + " " + t.pos):
             if t.pos == "VX" and t.text in "하지":
@@ -150,19 +147,11 @@ def _correct_spacing(
         chunks.append(text[last_position:])
 
     output_text = "".join(chunks)
-    sents, morphs = _split_sentences(
-        output_text,
-        backend=backend,
-        recursion=99,
-        strip=True,
-        return_morphemes=True
-    )
 
     output_text = " ".join(sents)
     morphs_with_spaces = _reset_spaces(output_text, morphs)
 
     output_text = postprocess(output_text, morphs_with_spaces)
-    output_text = postprocess_heuristic(output_text)
 
     for k, v in restore_dict.items():
         output_text = output_text.replace(k, v)
