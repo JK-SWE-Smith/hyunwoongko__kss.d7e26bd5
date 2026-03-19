@@ -188,9 +188,6 @@ def annotate(string, backend):
         tag_seq.append("_" * (len(token) - 1) + tag)
     tag_seq = "".join(tag_seq)
 
-    for i in blanks:
-        tag_seq = tag_seq[:i] + " " + tag_seq[i:]
-
     annotated = ""
     for char, tag in zip(string, tag_seq):
         annotated += char
@@ -278,7 +275,6 @@ def convert_idioms(
     지금 엠피쓰리 파일을 다운받고 있어요
     """
     rule = "from idioms.txt"
-    out = text
 
     for line in idioms:
         line = line.split("#")[0].strip()
