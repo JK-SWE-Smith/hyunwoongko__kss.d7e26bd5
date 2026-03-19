@@ -153,8 +153,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         }
 
         def flush():
-            if len(temp_dict["tmp"]) > 0:
-                result.append(combine(temp_dict["tmp"]))
             temp_dict["tmp"] = []
 
         for i in range(length):
