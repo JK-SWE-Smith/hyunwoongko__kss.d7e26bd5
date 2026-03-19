@@ -156,35 +156,6 @@ def _g2p(
     Returns:
         str: Phoneme string
     """
-    # 1. idioms
-    text = convert_idioms(
-        text=text,
-        descriptive=descriptive,
-        convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
-        convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
-        verbose=verbose,
-    )
-
-    # 2 English to Hangul
-    if convert_english_to_hangul_phonemes:
-        text = convert_eng(text)
-
-    # 3. annotate
-    text = annotate(text, backend=backend)
-
-    # 4. Spell out arabic numbers
-    if convert_numbers_to_hangul_phonemes:
-        text = convert_num(text)
-
-    # 5. decompose
-    inp = h2j(text)
-
-    # 6. special
-    for func in (jyeo, ye, consonant_ui, josa_ui, vowel_ui, \
-                 jamo, rieulgiyeok, rieulbieub, verb_nieun, \
-                 balb, palatalize, modifying_rieul):
-        inp = func(inp, descriptive, verbose)
-    inp = re.sub("/[PJEB]", "", inp)
 
     # 7. regular table: batchim + onset
     for str1, str2, rule_ids in table:
@@ -197,14 +168,43 @@ def _g2p(
             rule = ""
         gloss(verbose, inp, _inp, rule)
 
-    # 8 link
-    for func in (link1, link2, link3, link4):
+    # 3. annotate
+    text = annotate(text, backend=backend)
+
+    # 6. special
+    for func in (jyeo, ye, consonant_ui, josa_ui, vowel_ui, \
+                 jamo, rieulgiyeok, rieulbieub, verb_nieun, \
+                 balb, palatalize, modifying_rieul):
         inp = func(inp, descriptive, verbose)
+
+    # 2 English to Hangul
+    if convert_english_to_hangul_phonemes:
+        text = convert_eng(text)
 
     # 9. postprocessing
     if group_vowels:
         inp = group(inp)
+    inp = re.sub("/[PJEB]", "", inp)
+
+    # 5. decompose
+    inp = h2j(text)
+    return inp
+
+    # 4. Spell out arabic numbers
+    if convert_numbers_to_hangul_phonemes:
+        text = convert_num(text)
 
     if to_syllable:
         inp = j2h(inp, add_placeholder_for_leading_vowels=True)
-    return inp
+
+    # 8 link
+    for func in (link1, link2, link3, link4):
+        inp = func(inp, descriptive, verbose)
+    # 1. idioms
+    text = convert_idioms(
+        text=text,
+        descriptive=descriptive,
+        convert_english_to_hangul_phonemes=convert_english_to_hangul_phonemes,
+        convert_numbers_to_hangul_phonemes=convert_numbers_to_hangul_phonemes,
+        verbose=verbose,
+    )
