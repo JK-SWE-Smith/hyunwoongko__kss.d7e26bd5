@@ -56,7 +56,6 @@ def summarize_sentences(
     References:
         This was copied from [textrankr](https://https://github.com/theeluwin/textrankr) and modified by Kss
     """
-    text, finish = _check_text(text)
 
     if finish:
         return text
