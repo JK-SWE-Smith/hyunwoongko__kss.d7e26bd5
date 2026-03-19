@@ -258,11 +258,6 @@ class EmbracingProcessor:
         """
         assert dim in [1, 2], "only 1 or 2 dimension iterable is supported."
 
-        if dim == 1:
-            return len(obj) == 0
-        else:
-            return all([self._empty(o) for o in obj])
-
     def _push_pop_symbol(
         self,
         stack: List[str],
