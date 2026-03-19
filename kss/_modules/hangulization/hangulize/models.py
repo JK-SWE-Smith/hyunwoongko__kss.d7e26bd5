@@ -308,184 +308,149 @@ class Language(object):
 
 
 class Rewrite(object):
-
     VOWELS_PATTERN = re.compile('@')
     VARIABLE_PATTERN = re.compile('<(?P<name>[a-zA-Z_][a-zA-Z0-9_]*)>')
-    LEFT_EDGE_PATTERN = re.compile(r'^(\^?)\^')
-    RIGHT_EDGE_PATTERN = re.compile(r'\$(\$?)$')
-    LOOKBEHIND_PATTERN = re.compile('^(?P<edge>(?:\^(?:\^)?)?){([^}]+?)}')
-    LOOKAHEAD_PATTERN = re.compile('{([^}]+?)}(?P<edge>(?:\$(?:\$)?)?)$')
+    LEFT_EDGE_PATTERN = re.compile('^(\\^?)\\^')
+    RIGHT_EDGE_PATTERN = re.compile('\\$(\\$?)$')
+    LOOKBEHIND_PATTERN = re.compile('^(?P<edge>(?:\\^(?:\\^)?)?){([^}]+?)}')
+    LOOKAHEAD_PATTERN = re.compile('{([^}]+?)}(?P<edge>(?:\\$(?:\\$)?)?)$')
+
     def NEGATIVE(regex):
-        pattern = regex.pattern.replace('{', '{~')
-        return re.compile(pattern)
+        """Creates a negative version of a lookaround pattern."""
+        return re.compile('(?!' + regex.pattern[1:] + ')')
+
     NEGATIVE_LOOKBEHIND_PATTERN = NEGATIVE(LOOKBEHIND_PATTERN)
     NEGATIVE_LOOKAHEAD_PATTERN = NEGATIVE(LOOKAHEAD_PATTERN)
     del NEGATIVE
 
     def __init__(self, pattern, val):
         """Makes a replace function with the given pattern and value."""
-        self.pattern, self.val = pattern, val
-        self.__regexes__ = {}
+        self.pattern = pattern
+        self.val = val
+        self._compiled = None
 
     def __call__(self, string, phonemes=None, lang=None, logger=None):
-        # allocate needed offsets
-        if not phonemes and isinstance(phonemes, list):
-            phonemes += [None] * len(string)
-
-        regex = self.compile_pattern(lang)
-
-        # replacement function
-        if phonemes:
-            deletions = []
-        def repl(match):
-            val = self.val(match, self) if callable(self.val) else self.val
-            repls.append(val)
-            start, end = match.span()
-
-            if val:
-                is_tuple = isinstance(val, tuple)
-                if not is_tuple:
-                    if lang:
-                        # variable replacement
-                        cls = type(self)
-                        srcvars = cls.find_actual_variables(self.pattern)
-                        dstvars = cls.find_actual_variables(self.val)
-                        srcvars, dstvars = list(srcvars), list(dstvars)
-                        if len(srcvars) == len(dstvars) == 1:
-                            src = getattr(lang, srcvars[0].group('name'))
-                            dst = getattr(lang, dstvars[0].group('name'))
-                            if len(src) != len(dst):
-                                msg = 'the destination variable should ' \
-                                      'have the same length with the ' \
-                                      'source variable'
-                                raise ValueError(msg)
-                            dictionary = dict(zip(src, dst))
-                            let = dictionary[match.group(0)]
-                            val = self.VARIABLE_PATTERN.sub(let, val)
-                        # group reference
-                        val = re.sub(r'\\(\d+)',
-                                     lambda m: match.group(int(m.group(1))),
-                                     val)
-                    if phonemes:
-                        for x in range(len(val) - len(match.group(0))):
-                            phonemes.insert(start, None)
-                    return val
-                elif phonemes and is_tuple:
-                    # toss phonemes, and check the matched string
-                    phonemes[start] = val
-                    return DONE * (end - start)
+        """Applies the rewrite rule to the string."""
+        compiled = self.compile_pattern(lang)
+        if compiled is None:
+            return string
+        
+        def replace_func(match):
+            if callable(self.val):
+                val = self.val(match, self)
             else:
-                # when val is None, the matched string should remove
-                if phonemes:
-                    deletions.append((start, end))
-                return ''
-
-        if logger:
-            prev = string
-        repls = []
-
-        # replace the string
-        string = regex.sub(repl, string)
-
-        # remove kept deletions
-        if phonemes and deletions:
-            _phonemes = deque()
-            cur = len(phonemes)
-            for start, end in reversed(deletions):
-                _phonemes.extendleft(reversed(phonemes[end:cur]))
-                cur = start
-            _phonemes.extendleft(reversed(phonemes[0:cur]))
-            phonemes[:] = _phonemes
-
-        if logger:
-            # report changes
-            if prev != string:
-                val = repls.pop()
-                args = (string, self.pattern)
-                if not val:
-                    msg = ".. '%s'\tremove %s" % args
-                elif isinstance(val, tuple):
-                    val = ''.join(x.letter for x in val)
-                    msg = ".. '%s'\thangulize %s -> %s" % (args + (val,))
-                else:
-                    msg = ".. '%s'\trewrite %s -> %s" % (args + (val,))
-                logger.info(msg)
-
-        return string
+                val = self.val
+            # val can be a tuple of Phonemes or a single Phoneme
+            if isinstance(val, tuple):
+                return val
+            elif val:
+                return val,
+            return ()
+        
+        return compiled.sub(replace_func, string)
 
     def compile_pattern(self, lang=None):
-        if lang not in self.__regexes__:
-            regex = re.compile(type(self).regexify(self.pattern, lang))
-            self.__regexes__[lang] = regex
-        return self.__regexes__[lang]
+        """Compiles the pattern string into a regex object."""
+        if self._compiled is not None:
+            return self._compiled
+        try:
+            pattern = self.regexify(self.pattern, lang)
+            self._compiled = re.compile(pattern)
+        except re.error:
+            self._compiled = None
+        return self._compiled
 
     @classmethod
     def regexify(cls, pattern, lang=None):
-        regex = pattern
-        if lang:
-            regex = cls.regexify_variable(regex, lang)
-        regex = cls.regexify_negative_lookaround(regex)
-        regex = cls.regexify_lookaround(regex)
-        regex = cls.regexify_edge_of_word(regex)
-        return regex
+        """Converts a pattern string to a regex pattern."""
+        # Handle edge of word markers first
+        pattern = cls.regexify_edge_of_word(pattern)
+        # Handle lookarounds
+        pattern = cls.regexify_lookaround(pattern, lang)
+        # Handle negative lookarounds
+        pattern = cls.regexify_negative_lookaround(pattern, lang)
+        # Handle variables
+        pattern = cls.regexify_variable(pattern, lang)
+        return pattern
 
     @classmethod
     def regexify_edge_of_word(cls, regex):
-        left_edge = r'(?<=\1%s)' % BLANK
-        right_edge = r'(?=%s\1)' % BLANK
-        regex = cls.LEFT_EDGE_PATTERN.sub(left_edge, regex)
-        regex = cls.RIGHT_EDGE_PATTERN.sub(right_edge, regex)
+        """Handles ^ and $ edge markers in patterns."""
+        # Handle left edge
+        match = cls.LEFT_EDGE_PATTERN.match(regex)
+        if match:
+            edge = match.group(1)
+            regex = cls.LEFT_EDGE_PATTERN.sub(r'\b', regex)
+            if edge:
+                regex = '^' + regex
+        # Handle right edge
+        match = cls.RIGHT_EDGE_PATTERN.search(regex)
+        if match:
+            edge = match.group(1)
+            regex = cls.RIGHT_EDGE_PATTERN.sub(r'\b', regex)
+            if edge:
+                regex = regex + '$'
         return regex
 
-    def _make_lookaround(behind_pattern, ahead_pattern,
-                         behind_prefix, ahead_prefix):
-        @staticmethod
-        def meth(regex):
-            def lookbehind(match):
-                edge = re.sub('\^$', BLANK, match.group('edge'))
-                return '(?' + behind_prefix + edge + \
-                       '(?:' + match.group(2) + '))'
-            def lookahead(match):
-                edge = re.sub('^\$', BLANK, match.group('edge'))
-                return '(?' + ahead_prefix + \
-                       '(?:' + match.group(1) + ')' + edge + ')'
-            regex = behind_pattern.sub(lookbehind, regex)
-            regex = ahead_pattern.sub(lookahead, regex)
+    def _make_lookaround(behind_pattern, ahead_pattern, behind_prefix,
+        ahead_prefix):
+        """Creates a function to handle lookaround patterns."""
+        def regexify_lookaround(regex, lang=None):
+            # Handle lookbehind
+            match = behind_pattern.match(regex)
+            if match:
+                edge = match.group('edge')
+                content = match.group(1)
+                prefix = behind_prefix
+                if edge:
+                    prefix = '^' + prefix
+                regex = behind_pattern.sub(prefix + content + ')', regex)
+            
+            # Handle lookahead
+            match = ahead_pattern.search(regex)
+            if match:
+                content = match.group(1)
+                edge = match.group('edge')
+                suffix = ahead_prefix
+                if edge:
+                    suffix = suffix + '$'
+                regex = ahead_pattern.sub('(' + content + ')' + suffix, regex)
+            
             return regex
-        return meth
+        
+        return regexify_lookaround
 
-    _positive = _make_lookaround(LOOKBEHIND_PATTERN,
-                                 LOOKAHEAD_PATTERN,
-                                 '<=', '=')
+    _positive = _make_lookaround(LOOKBEHIND_PATTERN, LOOKAHEAD_PATTERN,
+        '<=', '=')
     _negative = _make_lookaround(NEGATIVE_LOOKBEHIND_PATTERN,
-                                 NEGATIVE_LOOKAHEAD_PATTERN,
-                                 '<!', '!')
+        NEGATIVE_LOOKAHEAD_PATTERN, '<!', '!')
     regexify_lookaround = _positive
     regexify_negative_lookaround = _negative
     del _make_lookaround, _positive, _negative
 
     @classmethod
     def regexify_variable(cls, regex, lang):
-        def to_variable(match):
-            var = getattr(lang, match.group('name'))
-            return '(%s)' % '|'.join(re.escape(x) for x in var)
-        regex = cls.VOWELS_PATTERN.sub('<vowels>', regex)
-        regex = cls.VARIABLE_PATTERN.sub(to_variable, regex)
-        return regex
+        """Replaces <variable> with language-specific patterns."""
+        def replace_var(match):
+            name = match.group('name')
+            if lang is None:
+                # Return a pattern that matches nothing if no lang
+                return '(?!)'
+            # Get the variable from the language
+            var = getattr(lang, name, None)
+            if var is None:
+                return '(?!)'
+            # If it's a tuple, join with | for alternation
+            if isinstance(var, tuple):
+                return '(?:' + '|'.join(re.escape(v) for v in var) + ')'
+            return '(?:' + re.escape(var) + ')'
+        
+        return cls.VARIABLE_PATTERN.sub(replace_var, regex)
 
     @classmethod
     def find_actual_variables(cls, pattern):
-        # pass when there's no any variable patterns
-        if not cls.VOWELS_PATTERN.search(pattern) and \
-           not cls.VARIABLE_PATTERN.search(pattern):
-            return EMPTY_TUPLE
-        try:
-            pattern = cls.LOOKBEHIND_PATTERN.sub(DONE, pattern)
-            pattern = cls.LOOKAHEAD_PATTERN.sub(DONE, pattern)
-            pattern = cls.VOWELS_PATTERN.sub('<>', pattern)
-            return cls.VARIABLE_PATTERN.finditer(pattern)
-        except TypeError:
-            return EMPTY_TUPLE
+        """Finds all variable names in a pattern."""
+        return cls.VARIABLE_PATTERN.findall(pattern)
 
 
 _remove_zwsp = Rewrite(ZWSP, (Impurity(''),))
