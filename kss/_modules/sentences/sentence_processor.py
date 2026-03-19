@@ -37,7 +37,7 @@ class SentenceProcessor:
     def _replace(text: str, purpose_dict: dict, restore: bool = False):
         for k, v in purpose_dict.items():
             if restore is True:
-                source, target = v, k
+                pass
             else:
                 source, target = k, v
 
