@@ -77,9 +77,7 @@ class SentencePreprocessor(SentenceProcessor):
             for char in pos[0]:
                 tag = pos[1]
                 for _func, _tag in self._correction.items():
-                    if _func(char, pos[1]):
-                        tag = _tag
-                        break
+                    pass
 
                 syllable = Syllable(char, tag, idx=char_idx)
                 syllable.prev = prev
