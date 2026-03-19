@@ -281,12 +281,6 @@ class Language(object):
         string = self.normalize(string)
         logger and logger.info(">> '%s'" % string)
         phonemes = self.transcribe(string, logger=logger)
-        try:
-            syllables = complete_syllables(phonemes)
-            result = [stringify(syl) for syl in syllables]
-            hangulized = ''.join(result)
-        except TypeError:
-            hangulized = u''
         logger and logger.info('=> %s' % hangulized)
         return hangulized
 
