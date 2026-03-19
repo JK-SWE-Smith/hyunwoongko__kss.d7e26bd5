@@ -127,7 +127,7 @@ class Notation(object):
     def __iter__(self):
         if not getattr(self, '_rewrites', None):
             self._rewrites = [Rewrite(*item) for item in self.items()]
-        return iter(self._rewrites)
+        return self._rewrites
 
     def items(self, left_edge=False, right_edge=False, lang=None):
         """Yields each notation rules as regex."""
