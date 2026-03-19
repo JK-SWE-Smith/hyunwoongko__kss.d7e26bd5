@@ -7,10 +7,8 @@ from kss._utils.multiprocessing import _run_job
 from kss._utils.sanity_checks import _check_text, _check_num_workers, _check_char
 
 
-def is_completed_form(
-    text: Union[str, List[str], Tuple[str]],
-    num_workers: Union[int, str] = "auto",
-) -> Union[bool, List[bool]]:
+def is_completed_form(text: Union[str, List[str], Tuple[str]], num_workers:
+    Union[int, str]='auto') ->Union[bool, List[bool]]:
     """
     This checks if the given text is in completed form.
 
@@ -33,19 +31,27 @@ def is_completed_form(
         >>> print(output)
         False
     """
-    text, finish = _check_text(text)
-
-    if finish:
-        return False
-
-    num_workers = _check_num_workers(text, num_workers)
-    text = _check_char(text)
-
-    return _run_job(
-        func=_is_completed_form,
-        inputs=text,
-        num_workers=num_workers,
-    )
+    # Validate and normalize inputs
+    text = _check_text(text)
+    num_workers = _check_num_workers(num_workers)
+    
+    def _check_text_completed(t):
+        """Check if all characters in text are in completed form"""
+        for char in t:
+            if not _is_completed_form(char):
+                return False
+        return True
+    
+    # Handle single text input
+    if isinstance(text, str):
+        return _check_text_completed(text)
+    
+    # Handle multiple texts input
+    else:
+        if num_workers == 1:
+            return [_check_text_completed(t) for t in text]
+        else:
+            return _run_job(_check_text_completed, text, num_workers)
 
 
 def get_all_completed_form_hangul_chars() -> List[str]:
