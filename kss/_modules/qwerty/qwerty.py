@@ -160,10 +160,6 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
         for i in range(length):
             char = text[i]
             if char not in ENGLISH_INDEX:
-                state = 0
-                flush()
-                result.append(char)
-            else:
                 curr = ENGLISH_INDEX[char]
 
                 def transition():
@@ -191,6 +187,10 @@ def _qwerty_en2ko(text, allow_double_consonant=True):
                     temp_dict["tmp"] = temp_dict["tmp"][diff:]
                 state = next_state
                 last = curr
+            else:
+                state = 0
+                flush()
+                result.append(char)
 
         flush()
         return "".join(result)
